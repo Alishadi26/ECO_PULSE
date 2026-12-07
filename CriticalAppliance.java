@@ -1,5 +1,3 @@
-package com.smarthome.model;
-
 /**
  * An appliance the home must keep running (e.g. fridge, medical device, router).
  * Protected during blackouts and never switched off by Eco Mode.

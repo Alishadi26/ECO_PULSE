@@ -1,5 +1,3 @@
-package com.smarthome.model;
-
 /**
  * Abstract home appliance.
  *

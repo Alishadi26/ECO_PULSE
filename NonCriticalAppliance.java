@@ -1,5 +1,3 @@
-package com.smarthome.model;
-
 /**
  * An appliance the home can live without for a while (e.g. AC, washing machine, TV).
  * Auto-disconnected during blackouts and targeted by Eco Mode.

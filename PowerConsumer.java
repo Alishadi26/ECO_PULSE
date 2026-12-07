@@ -1,5 +1,3 @@
-package com.smarthome.model;
-
 /**
  * "Can-do" contract for anything in the home that draws power.
  * An interface (not a class) because consuming power is a capability,
