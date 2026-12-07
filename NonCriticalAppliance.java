@@ -1,9 +1,4 @@
-/**
- * An appliance the home can live without for a while (e.g. AC, washing machine, TV).
- * Auto-disconnected during blackouts and targeted by Eco Mode.
- */
 public class NonCriticalAppliance extends Appliance {
-
     public NonCriticalAppliance() {
         super("NONCRIT-000", "Non-Critical Appliance", 0.1);
     }

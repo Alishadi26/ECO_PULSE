@@ -1,9 +1,4 @@
-/**
- * An appliance the home must keep running (e.g. fridge, medical device, router).
- * Protected during blackouts and never switched off by Eco Mode.
- */
 public class CriticalAppliance extends Appliance {
-
     public CriticalAppliance() {
         super("CRIT-000", "Critical Appliance", 0.1);
     }
