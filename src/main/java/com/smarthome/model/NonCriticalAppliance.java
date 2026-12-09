@@ -1,3 +1,5 @@
+package com.smarthome.model;
+
 public class NonCriticalAppliance extends Appliance {
     public NonCriticalAppliance() {
         super("NONCRIT-000", "Non-Critical Appliance", 0.1);

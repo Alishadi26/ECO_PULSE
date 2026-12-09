@@ -1,3 +1,5 @@
+package com.smarthome.model;
+
 public abstract class Appliance extends EnergyDevice
         implements PowerConsumer, Comparable<Appliance>, Cloneable {
     private static final double MAX_RATED_POWER_KW = 1000.0;
