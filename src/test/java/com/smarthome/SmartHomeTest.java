@@ -22,7 +22,7 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-// JUnit 5 tests for Member 4 exceptions and text file I/O
+// Unit tests for custom exceptions and HomeFileManager
 public class SmartHomeTest {
 
     @Test
@@ -33,6 +33,7 @@ public class SmartHomeTest {
         assertEquals("Grid limit exceeded", ex.getMessage());
         assertEquals(1.75, ex.getExcessLoadKw(), 0.0001);
         assertTrue(ex instanceof Exception);
+        // Cast to Object so javac allows checking it is not a RuntimeException
         assertFalse((Object) ex instanceof RuntimeException);
     }
 
@@ -43,6 +44,7 @@ public class SmartHomeTest {
         });
         assertEquals("Battery reached reserve limit", ex.getMessage());
         assertTrue(ex instanceof Exception);
+        // Cast to Object so javac allows checking it is not a RuntimeException
         assertFalse((Object) ex instanceof RuntimeException);
     }
 
@@ -64,8 +66,12 @@ public class SmartHomeTest {
         savedHome.setTotalCo2EmittedKg(0.63);
         savedHome.setTotalCo2SavedKg(3.25);
         savedHome.clearAppliances();
-        savedHome.addAppliance(new CriticalAppliance("Refrigerator", 0.18, true));
-        savedHome.addAppliance(new NonCriticalAppliance("Water Heater", 2.00, false));
+        CriticalAppliance fridge = new CriticalAppliance("CRIT-1", "Refrigerator", 0.18);
+        fridge.turnOn();
+        NonCriticalAppliance heater = new NonCriticalAppliance("NONCRIT-3", "Water Heater", 2.00);
+        heater.turnOff();
+        savedHome.addAppliance(fridge);
+        savedHome.addAppliance(heater);
 
         File saveFile = tempDir.resolve("roundtrip_home.txt").toFile();
         HomeFileManager.saveState(savedHome, saveFile);
@@ -91,13 +97,15 @@ public class SmartHomeTest {
         List<Appliance> appliances = loadedHome.getAppliances();
         assertEquals(2, appliances.size());
         assertTrue(appliances.get(0) instanceof CriticalAppliance);
+        assertEquals("CRIT-1", appliances.get(0).getId());
         assertEquals("Refrigerator", appliances.get(0).getName());
-        assertEquals(0.18, appliances.get(0).getPowerKw(), 0.001);
-        assertTrue(appliances.get(0).isOn());
+        assertEquals(0.18, appliances.get(0).getRatedPowerKw(), 0.001);
+        assertTrue(appliances.get(0).isActive());
         assertTrue(appliances.get(1) instanceof NonCriticalAppliance);
+        assertEquals("NONCRIT-3", appliances.get(1).getId());
         assertEquals("Water Heater", appliances.get(1).getName());
-        assertEquals(2.00, appliances.get(1).getPowerKw(), 0.001);
-        assertFalse(appliances.get(1).isOn());
+        assertEquals(2.00, appliances.get(1).getRatedPowerKw(), 0.001);
+        assertFalse(appliances.get(1).isActive());
     }
 
     @Test
@@ -125,7 +133,9 @@ public class SmartHomeTest {
         home.setWeather(Weather.SUNNY);
         home.setCurrentHour(12);
         home.clearAppliances();
-        home.addAppliance(new CriticalAppliance("Refrigerator", 0.18, true));
+        CriticalAppliance fridge = new CriticalAppliance("CRIT-1", "Refrigerator", 0.18);
+        fridge.turnOn();
+        home.addAppliance(fridge);
 
         File reportFile = tempDir.resolve("sdg7_test_report.txt").toFile();
         HomeFileManager.exportSdgReport(home, reportFile);

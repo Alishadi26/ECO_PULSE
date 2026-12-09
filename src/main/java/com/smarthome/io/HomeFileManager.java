@@ -15,7 +15,7 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Scanner;
 
-// Handles plain-text persistence and UN SDG 7 report export for SmartHome
+// Saves and loads home state text files and exports the SDG 7 report
 public class HomeFileManager {
     public static final String SAVE_HEADER = "# SMART-HOME-SAVE-V1";
     private static final double CO2_KG_PER_KWH = 0.50;
@@ -31,6 +31,7 @@ public class HomeFileManager {
 
         try (PrintWriter out = new PrintWriter(file)) {
             out.println(SAVE_HEADER);
+            // Locale.US keeps '.' as decimal separator on any OS
             out.printf(Locale.US, "SOLAR_RATED_KW=%.1f%n", solar.getRatedCapacityKw());
             out.printf(Locale.US, "SOLAR_EFFICIENCY=%.2f%n", solar.getEfficiency());
             out.printf(Locale.US, "BATTERY_CAPACITY_KWH=%.1f%n", battery.getCapacityKwh());
@@ -49,17 +50,19 @@ public class HomeFileManager {
             List<Appliance> appliances = home.getAppliances();
             for (int i = 0; i < appliances.size(); i++) {
                 Appliance appliance = appliances.get(i);
+                // Tag subclass so loadState recreates the right appliance type
                 String type = "NON_CRITICAL";
                 if (appliance instanceof CriticalAppliance) {
                     type = "CRITICAL";
                 }
                 out.printf(
                         Locale.US,
-                        "APPLIANCE|%s|%s|%.2f|%b%n",
+                        "APPLIANCE|%s|%s|%s|%.2f|%b%n",
                         type,
+                        appliance.getId(),
                         appliance.getName(),
-                        appliance.getPowerKw(),
-                        appliance.isOn()
+                        appliance.getRatedPowerKw(),
+                        appliance.isActive()
                 );
             }
         }
@@ -79,6 +82,7 @@ public class HomeFileManager {
                 throw new IOException("Save file is empty.");
             }
 
+            // Check header before clearing current appliances so bad files do not wipe data
             String header = scanner.nextLine().trim();
             if (!SAVE_HEADER.equals(header)) {
                 throw new IOException("Invalid save file header: " + header);
@@ -93,22 +97,29 @@ public class HomeFileManager {
                 }
 
                 if (line.startsWith("APPLIANCE|")) {
+                    // Escape '|' because String.split treats '|' as regex OR
                     String[] parts = line.split("\\|");
-                    if (parts.length != 5) {
+                    if (parts.length != 6) {
                         throw new IOException("Malformed appliance line: " + line);
                     }
                     String type = parts[1].trim();
-                    String name = parts[2].trim();
-                    double powerKw = parseDouble(parts[3].trim(), "appliance power");
-                    boolean isOn = Boolean.parseBoolean(parts[4].trim());
+                    String id = parts[2].trim();
+                    String name = parts[3].trim();
+                    double ratedPowerKw = parseDouble(parts[4].trim(), "appliance power");
+                    boolean active = Boolean.parseBoolean(parts[5].trim());
 
                     Appliance appliance;
                     if ("CRITICAL".equals(type)) {
-                        appliance = new CriticalAppliance(name, powerKw, isOn);
+                        appliance = new CriticalAppliance(id, name, ratedPowerKw);
                     } else if ("NON_CRITICAL".equals(type)) {
-                        appliance = new NonCriticalAppliance(name, powerKw, isOn);
+                        appliance = new NonCriticalAppliance(id, name, ratedPowerKw);
                     } else {
                         throw new IOException("Unknown appliance type: " + type);
+                    }
+                    if (active) {
+                        appliance.turnOn();
+                    } else {
+                        appliance.turnOff();
                     }
                     home.addAppliance(appliance);
                 } else {
@@ -208,14 +219,14 @@ public class HomeFileManager {
             double totalActiveLoad = 0.0;
             for (int i = 0; i < appliances.size(); i++) {
                 Appliance appliance = appliances.get(i);
-                if (appliance.isOn()) {
+                if (appliance.isActive()) {
                     String type = "NON_CRITICAL";
                     if (appliance instanceof CriticalAppliance) {
                         type = "CRITICAL";
                     }
-                    out.printf(Locale.US, "- %s [%s] : %.2f kW%n", appliance.getName(), type, appliance.getPowerKw());
+                    out.printf(Locale.US, "- %s [%s] : %.2f kW%n", appliance.getName(), type, appliance.getRatedPowerKw());
                     activeCount++;
-                    totalActiveLoad += appliance.getPowerKw();
+                    totalActiveLoad += appliance.getRatedPowerKw();
                 }
             }
             if (activeCount == 0) {
@@ -226,6 +237,7 @@ public class HomeFileManager {
         }
     }
 
+    // Wrap NumberFormatException as IOException for clean file-format error handling
     private static double parseDouble(String text, String fieldName) throws IOException {
         try {
             return Double.parseDouble(text);
