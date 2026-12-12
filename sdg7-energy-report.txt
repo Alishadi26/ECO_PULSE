@@ -1,28 +1,33 @@
 UN SDG 7 - AFFORDABLE AND CLEAN ENERGY REPORT
-Smart Home Energy & Solar Manager
+ECO_PULSE Smart Home Energy & Solar Manager
 
 [Current Conditions]
-Hour: 12:00
+Simulation Time: Day 1, 12:00 (0 hours simulated)
 Weather: SUNNY
+Grid Status: Online
 
 [Solar Generation]
-Rated Capacity: 4.00 kW
+Max Capacity: 4.00 kW
 Panel Efficiency: 85.0% (0.85)
 Current Solar Output: 3.40 kW
-Total Solar Generated: 0.00 kWh
+Total Solar Produced: 0.00 kWh (Curtailed: 0.00 kWh)
 
 [Battery Storage]
 Capacity: 8.00 kWh
-State of Charge (SOC): 80.0%
+State of Charge (SOC): 80.0% (6.40 kWh)
 Reserve Limit: 40.0%
+Battery Status: Idle
 
 [Grid Import & Cost]
-Max Grid Load: 8.00 kW
+Max Meter Load: 8.00 kW
 Electricity Tariff: 2.00 EGP/kWh
-Total Grid Import: 0.00 kWh
+Total Grid Imported: 0.00 kWh (Home: 0.00, Recharge: 0.00)
+Bill Without Solar: 0.00 EGP
 Total Grid Cost: 0.00 EGP
+Total Cost Saved: 0.00 EGP (30-Day Est: 0.00 EGP/mo)
 
 [Environmental Impact]
+Clean Energy Share: 0.0%
 Emission Factor: 0.50 kg CO2/kWh
 Estimated CO2 Emitted: 0.00 kg
 Estimated CO2 Saved by Solar: 0.00 kg
