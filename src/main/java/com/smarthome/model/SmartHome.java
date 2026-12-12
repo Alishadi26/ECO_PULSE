@@ -762,6 +762,11 @@ public class SmartHome {
         this.hourlyHistory.clear();
         this.eventLog.clear();
 
+        boolean solarWasActive = this.solarPanel.isActive();
+        this.solarPanel.turnOff();
+        if (solarWasActive) {
+            this.solarPanel.turnOn();
+        }
         this.batteryBank.resetToChargePercent(80.0);
         this.gridConnection.setAvailable(true);
         this.gridConnection.setTotalGridUsedKwh(0.0);
