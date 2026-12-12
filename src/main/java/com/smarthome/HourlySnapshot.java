@@ -35,7 +35,7 @@ public class HourlySnapshot {
         this.gridToBatteryKwh = gridToBatteryKwh;
         this.curtailedSolarKwh = curtailedSolarKwh;
         this.batterySocPercent = batterySocPercent;
-        this.shedApplianceNames = shedApplianceNames;
+        this.shedApplianceNames = (shedApplianceNames == null) ? new ArrayList<>() : new ArrayList<>(shedApplianceNames);
     }
 
     public int getHour() {
@@ -99,6 +99,6 @@ public class HourlySnapshot {
     }
 
     public ArrayList<String> getShedApplianceNames() {
-        return shedApplianceNames;
+        return new ArrayList<>(shedApplianceNames);
     }
 }

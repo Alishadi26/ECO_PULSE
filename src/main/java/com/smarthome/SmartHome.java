@@ -228,8 +228,14 @@ public class SmartHome {
             updated.setAutoDisconnected(wasAutoDisconnected);
             appliances.set(index, updated);
         } else {
+            String oldName = existing.getName();
             existing.setName(newName);
-            existing.setRatedPowerKw(newPowerKw);
+            try {
+                existing.setRatedPowerKw(newPowerKw);
+            } catch (IllegalArgumentException e) {
+                existing.setName(oldName);
+                throw e;
+            }
             updated = existing;
         }
 
@@ -284,8 +290,17 @@ public class SmartHome {
             double solarKw = solarPanel.previewPowerKw(currentHour, currentWeather);
             double offGridLimitKw = solarKw + batteryBank.getDeliverableKwh(true);
             ArrayList<String> shedNames = shedExcessLoads(offGridLimitKw);
+            boolean hasDisconnected = !shedNames.isEmpty();
+            if (!hasDisconnected) {
+                for (Appliance a : appliances) {
+                    if (a.isActive() && a.isAutoDisconnected()) {
+                        hasDisconnected = true;
+                        break;
+                    }
+                }
+            }
 
-            if (getTotalLoadKw() > offGridLimitKw + EPSILON
+            if (hasDisconnected
                     && batteryBank.getCurrentChargeKwh() <= EPSILON
                     && solarKw <= EPSILON) {
                 this.status = STATUS_TOTAL_SHUTDOWN;
@@ -334,6 +349,14 @@ public class SmartHome {
         double solarToHome = Math.min(solarKw, homeLoadKw);
         double remainingSolar = Math.max(0.0, solarKw - solarToHome);
         double remainingLoad = Math.max(0.0, homeLoadKw - solarToHome);
+
+        if (gridOnline && remainingLoad > EPSILON) {
+            double expectedBattery = Math.min(remainingLoad, batteryBank.getDeliverableKwh(false));
+            double expectedGridToHome = Math.max(0.0, remainingLoad - expectedBattery);
+            if (expectedGridToHome > gridConnection.getMaxMeterLoadKw() + EPSILON) {
+                gridConnection.drawPower(expectedGridToHome);
+            }
+        }
 
         double solarToBattery = 0.0;
         double curtailedSolar = 0.0;
@@ -391,9 +414,19 @@ public class SmartHome {
         flow.curtailedSolarKwh = curtailedSolar;
         flow.batterySocPercent = batteryBank.getChargePercentage();
 
+        boolean hasDisconnected = !shedNames.isEmpty();
+        if (!hasDisconnected) {
+            for (Appliance a : appliances) {
+                if (a.isActive() && a.isAutoDisconnected()) {
+                    hasDisconnected = true;
+                    break;
+                }
+            }
+        }
+
         boolean totalShutdown = !gridOnline
                 && batteryBank.getCurrentChargeKwh() <= EPSILON
-                && (remainingLoad > EPSILON || (!shedNames.isEmpty() && solarKw <= EPSILON));
+                && (remainingLoad > EPSILON || (hasDisconnected && solarKw <= EPSILON));
 
         if (totalShutdown) {
             flow.status = STATUS_TOTAL_SHUTDOWN;
