@@ -23,17 +23,23 @@ public class BatteryBank extends EnergyDevice {
     public BatteryBank(){
         this("DEV-000","Battery Bank",8.0,80.0,3.0,2.0,40.0,.95);
     }
-    public BatteryBank(String id,String name,double capacityKwh, double initialChargePercent,
-                       double maxOutputKw,double maxChargeRateKw, double reservePercentage,double efficiency){
-        super(id,name,true);
+    public BatteryBank(String id, String name, double capacityKwh, double initialChargePercent,
+                       double maxOutputKw, double maxChargeRateKw, double reservePercentage, double efficiency) {
+        super(id, name, true);
+        validatePositive(capacityKwh, "capacityKwh");
+        validatePercent(initialChargePercent);
+        validatePositive(maxOutputKw, "maxOutputKw");
+        validatePositive(maxChargeRateKw, "maxChargeRateKw");
+        validateReserveRange(reservePercentage);
+        validateEfficiency(efficiency);
         this.capacityKwh = capacityKwh;
         this.efficiency = efficiency;
         this.maxOutputKw = maxOutputKw;
         this.maxChargeRateKw = maxChargeRateKw;
         this.reservePercentage = reservePercentage;
-        this.currentChargeKwh = (initialChargePercent/100)*capacityKwh;
-        currentPowerKw = 0.0;
-        status = STATUS_IDLE;
+        this.currentChargeKwh = (initialChargePercent / 100.0) * capacityKwh;
+        this.currentPowerKw = 0.0;
+        this.status = computeIdleStatus(false);
     }
     @Override
     public double getCurrentPowerKw() {
@@ -44,14 +50,20 @@ public class BatteryBank extends EnergyDevice {
         return capacityKwh;
     }
     public void setCapacityKwh(double capacityKwh) {
-        validatePositive(capacityKwh,"CapacityKwh");
+        validatePositive(capacityKwh, "capacityKwh");
         this.capacityKwh = capacityKwh;
+        if (this.currentChargeKwh > capacityKwh) {
+            this.currentChargeKwh = capacityKwh;
+        }
     }
     public double getCurrentChargeKwh() {
         return currentChargeKwh;
     }
     public void setCurrentChargeKwh(double currentChargeKwh) {
-        validateNonNegative(currentChargeKwh,"currentChargeKwh");
+        validateNonNegative(currentChargeKwh, "currentChargeKwh");
+        if (currentChargeKwh > capacityKwh) {
+            throw new IllegalArgumentException("currentChargeKwh cannot exceed capacityKwh (" + capacityKwh + "): " + currentChargeKwh);
+        }
         this.currentChargeKwh = currentChargeKwh;
     }
     public double getMaxOutputKw() {
@@ -79,8 +91,8 @@ public class BatteryBank extends EnergyDevice {
         return efficiency;
     }
     public void setEfficiency(double efficiency) {
-        this.efficiency = efficiency;
         validateEfficiency(efficiency);
+        this.efficiency = efficiency;
     }
     public String getStatus(){
         return status;
@@ -120,16 +132,14 @@ public class BatteryBank extends EnergyDevice {
         double availableStored = Math.max(0.0,currentChargeKwh-floor);
         if (availableStored<= EPSILON){
             currentPowerKw = 0.0;
-            if (emergency || currentChargeKwh <= EPSILON){status = STATUS_DEPLETED;}
-                else {status = STATUS_RESERVE_LIMIT;}
+            status = computeExhaustedStatus(emergency);
             return  0.0;
         }
         double delivered = Math.min(requestedKwh,Math.min(maxOutputKw,(availableStored*efficiency)));
         currentChargeKwh = Math.max(floor,currentChargeKwh-(delivered/efficiency));
         currentPowerKw = delivered;
         if (currentChargeKwh-floor <= EPSILON){
-            if (emergency || currentChargeKwh <= EPSILON){status = STATUS_DEPLETED;}
-                else {status = STATUS_RESERVE_LIMIT;}
+            status = computeExhaustedStatus(emergency);
         }else {status = STATUS_DISCHARGING;}
         return delivered;
     }
@@ -195,7 +205,7 @@ public class BatteryBank extends EnergyDevice {
     }
     private static void validateEfficiency(double value){
         if (!Double.isFinite(value) || value <= 0.0 || value > 1.0) {
-            throw new IllegalArgumentException();
+            throw new IllegalArgumentException("Efficiency must be > 0 and <= 1.0: " + value);
         }
     }
     private static void validateReserveRange(double value){
