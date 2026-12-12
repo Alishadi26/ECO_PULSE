@@ -26,7 +26,7 @@ public class SolarPanel extends EnergyDevice implements PowerProducer {
         currentOutputKw = 0.0;
     }
     public double previewPowerKw(int hour,String weather){
-        if (hour < 0 || hour > 23){throw new IllegalArgumentException("Hour " +hour + " Doesn't exist");}
+        if (hour < 0 || hour > 23){throw new IllegalArgumentException("Hour " + hour + " does not exist (must be 0-23)");}
         double weatherMultiplier = Weather.getMultiplier(weather);
         if (!isActive() || hour < SUNRISE_HOUR || hour >= SUNSET_HOUR){
             return 0.0;

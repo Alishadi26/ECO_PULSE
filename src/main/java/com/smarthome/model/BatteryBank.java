@@ -55,6 +55,7 @@ public class BatteryBank extends EnergyDevice {
         if (this.currentChargeKwh > capacityKwh) {
             this.currentChargeKwh = capacityKwh;
         }
+        this.status = computeIdleStatus(false);
     }
     public double getCurrentChargeKwh() {
         return currentChargeKwh;
@@ -65,6 +66,7 @@ public class BatteryBank extends EnergyDevice {
             throw new IllegalArgumentException("currentChargeKwh cannot exceed capacityKwh (" + capacityKwh + "): " + currentChargeKwh);
         }
         this.currentChargeKwh = currentChargeKwh;
+        this.status = computeIdleStatus(false);
     }
     public double getMaxOutputKw() {
         return maxOutputKw;
@@ -79,6 +81,7 @@ public class BatteryBank extends EnergyDevice {
     public void setReservePercentage(double reservePercentage) {
         validateReserveRange(reservePercentage);
         this.reservePercentage = reservePercentage;
+        this.status = computeIdleStatus(false);
     }
     public double getMaxChargeRateKw() {
         return maxChargeRateKw;
@@ -98,12 +101,18 @@ public class BatteryBank extends EnergyDevice {
         return status;
     }
     @Override
+    public void turnOn() {
+        super.turnOn();
+        this.status = computeIdleStatus(false);
+    }
+    @Override
     public void turnOff() {
         super.turnOff();
         currentPowerKw = 0.0;
         status = STATUS_IDLE;
     }
     public double charge(double inputKwh){
+        validateNonNegative(inputKwh, "inputKwh");
         if (!isActive() || inputKwh <= EPSILON ){
             currentPowerKw = 0.0;
             return 0.0;
@@ -122,6 +131,7 @@ public class BatteryBank extends EnergyDevice {
         return acceptedInput;
     }
     public double discharge(double requestedKwh,boolean emergency){
+        validateNonNegative(requestedKwh, "requestedKwh");
         if (!isActive() || requestedKwh <= EPSILON ){
             currentPowerKw = 0.0;
             return 0.0;
