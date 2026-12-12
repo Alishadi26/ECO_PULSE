@@ -34,7 +34,7 @@ function createSconceGrazingTexture(): THREE.CanvasTexture {
 
 export function ModernVilla() {
   const textures = useMemo(() => getPbrTextures(), []);
-  const weather = useEnergyStore((s) => s.state?.weather ?? 'SUNNY');
+  const weather = useEnergyStore((s) => s.presentationVisualOverride?.weather ?? s.state?.weather ?? 'SUNNY');
   const isRainy = weather === 'RAINY';
 
   const roofGroupRef = useRef<THREE.Group>(null);
@@ -372,10 +372,10 @@ export function ModernVilla() {
 
   return (
     <group>
-      {/* Interior floor finishes (top at y = 0.215) */}
+      {/* Interior floor finishes (top at y = 0.220, bottom at y = 0.180 clear below terrace 0.200) */}
       {/* Living Room Oak Flooring */}
-      <mesh position={[-2.4, 0.208, 0]} receiveShadow>
-        <boxGeometry args={[6.4, 0.02, 7.2]} />
+      <mesh position={[-2.4, 0.2, 0]} receiveShadow>
+        <boxGeometry args={[6.4, 0.04, 7.2]} />
         <meshStandardMaterial
           map={textures.oakMap}
           roughnessMap={textures.oakRoughness}
@@ -386,8 +386,8 @@ export function ModernVilla() {
       </mesh>
 
       {/* Kitchen & Utility Honed Porcelain Tile */}
-      <mesh position={[3.1, 0.208, 0]} receiveShadow>
-        <boxGeometry args={[4.6, 0.02, 7.2]} />
+      <mesh position={[3.1, 0.2, 0]} receiveShadow>
+        <boxGeometry args={[4.6, 0.04, 7.2]} />
         <meshStandardMaterial
           map={textures.tileMap}
           bumpMap={textures.tileBump}
@@ -396,9 +396,9 @@ export function ModernVilla() {
         />
       </mesh>
 
-      {/* Back North Exterior Wall (z = -3.7) */}
+      {/* Back North Exterior Wall (z = -3.7, trimmed between West and East inner faces) */}
       <mesh position={[0, 1.85, -3.7]} castShadow receiveShadow>
-        <boxGeometry args={[11.4, 3.3, 0.24]} />
+        <boxGeometry args={[10.96, 3.3, 0.24]} />
         <meshStandardMaterial {...wallMatProps} />
       </mesh>
 
@@ -525,6 +525,9 @@ export function ModernVilla() {
           opacity={0}
           blending={THREE.AdditiveBlending}
           depthWrite={false}
+          polygonOffset
+          polygonOffsetFactor={-2}
+          polygonOffsetUnits={-2}
           toneMapped={false}
         />
       </mesh>

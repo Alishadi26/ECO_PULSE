@@ -12,7 +12,7 @@ const TILT_RAD = 0.28; // ~16 deg south-facing architectural tilt
 
 export function SolarRoofArray() {
   const textures = useMemo(() => getPbrTextures(), []);
-  const weather = useEnergyStore((s) => s.state?.weather ?? 'SUNNY');
+  const weather = useEnergyStore((s) => s.presentationVisualOverride?.weather ?? s.state?.weather ?? 'SUNNY');
   const solarOutputKw = useEnergyStore((s) => s.state?.solar.currentOutputKw ?? 0);
 
   const isRainy = weather === 'RAINY';

@@ -55,20 +55,20 @@ const BOX_EXCLUSIONS: BoxExclusion[] = [
   // 1. Main Villa Travertine Terrace Plinth (contains house footprint)
   { cx: -0.2, cz: 0.4, hx: 7.1, hz: 5.3, clearance: 0.025, aoRange: 0.62, aoDepth: 0.52 },
   // 2. West Terrace Drainage Gravel Strip
-  { cx: -7.41, cz: 0.34, hx: 0.11, hz: 5.36, clearance: 0.048, aoRange: 0.24, aoDepth: 0.28 },
+  { cx: -7.41, cz: 0.4, hx: 0.11, hz: 5.3, clearance: 0.048, aoRange: 0.24, aoDepth: 0.28 },
   // 3. North Terrace Drainage Gravel Strip
   { cx: -0.31, cz: -5.01, hx: 7.21, hz: 0.11, clearance: 0.048, aoRange: 0.24, aoDepth: 0.28 },
   // 4. Front Travertine Patio Deck Extension
-  { cx: -0.8, cz: 4.9, hx: 5.4, hz: 1.1, clearance: 0.025, aoRange: 0.54, aoDepth: 0.46 },
+  { cx: -0.8, cz: 5.85, hx: 5.4, hz: 0.15, clearance: 0.025, aoRange: 0.54, aoDepth: 0.46 },
   // 5. Entry Intermediate Step + Recessed River-Pebble Walkway Bed + 4 Front Stepping Slabs
   { cx: -1.1, cz: 7.26, hx: 1.3, hz: 1.54, clearance: 0.048, aoRange: 0.32, aoDepth: 0.34 },
   // 6. 4 West Garden Travertine Stepping Stones
-  { cx: -7.75, cz: 1.15, hx: 0.425, hz: 0.24, clearance: 0.038, aoRange: 0.22, aoDepth: 0.32 },
-  { cx: -7.75, cz: 1.9, hx: 0.425, hz: 0.24, clearance: 0.038, aoRange: 0.22, aoDepth: 0.32 },
-  { cx: -7.75, cz: 2.65, hx: 0.425, hz: 0.24, clearance: 0.038, aoRange: 0.22, aoDepth: 0.32 },
-  { cx: -7.75, cz: 3.4, hx: 0.425, hz: 0.24, clearance: 0.038, aoRange: 0.22, aoDepth: 0.32 },
+  { cx: -7.7, cz: 1.15, hx: 0.37, hz: 0.24, clearance: 0.038, aoRange: 0.22, aoDepth: 0.32 },
+  { cx: -7.7, cz: 1.9, hx: 0.37, hz: 0.24, clearance: 0.038, aoRange: 0.22, aoDepth: 0.32 },
+  { cx: -7.7, cz: 2.65, hx: 0.37, hz: 0.24, clearance: 0.038, aoRange: 0.22, aoDepth: 0.32 },
+  { cx: -7.7, cz: 3.4, hx: 0.37, hz: 0.24, clearance: 0.038, aoRange: 0.22, aoDepth: 0.32 },
   // 7. East Technical Concrete Service Apron
-  { cx: 6.55, cz: -0.4, hx: 1.2, hz: 2.6, clearance: 0.042, aoRange: 0.48, aoDepth: 0.44 },
+  { cx: 7.325, cz: -0.4, hx: 0.425, hz: 2.6, clearance: 0.042, aoRange: 0.48, aoDepth: 0.44 },
   // 8. 3 Architectural Concrete Planters (including coping overhang)
   { cx: -6.45, cz: 5.05, hx: 1.05, hz: 0.6, clearance: 0.045, aoRange: 0.4, aoDepth: 0.48 },
   { cx: 5.8, cz: 4.85, hx: 1.05, hz: 0.6, clearance: 0.045, aoRange: 0.4, aoDepth: 0.48 },

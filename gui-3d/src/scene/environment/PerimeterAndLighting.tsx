@@ -113,22 +113,22 @@ export function PerimeterAndLighting() {
       target.push(transformGeometry(box, mat));
     };
 
-    // 1. L-Shaped Board-Formed Concrete Plinth Base Walls (North & West rear)
-    // North screen plinth (Z = -8.20, X = -11.20..+8.40 -> length 19.84m)
-    addBox(wallParts, -1.4, 0.25, -8.2, 19.84, 0.42, 0.24);
-    addBox(wallParts, -1.4, 0.475, -8.2, 19.9, 0.036, 0.29);
+    // 1. L-Shaped Board-Formed Concrete Plinth Base Walls (North & West rear, trimmed corners with zero overlap)
+    // North screen plinth & cap (X: -11.32..+8.40 / cap -11.35..+8.43)
+    addBox(wallParts, -1.46, 0.25, -8.2, 19.72, 0.42, 0.24);
+    addBox(wallParts, -1.46, 0.475, -8.2, 19.78, 0.036, 0.29);
 
-    // NE Corner low step-down plinth behind utility pole (X = +8.40..+12.20)
-    addBox(wallParts, 10.3, 0.21, -8.2, 3.8, 0.34, 0.24);
-    addBox(wallParts, 10.3, 0.395, -8.2, 3.86, 0.034, 0.28);
+    // NE Corner low step-down plinth behind utility pole (X: +8.40..+12.31 / cap +8.43..+12.34)
+    addBox(wallParts, 10.355, 0.21, -8.2, 3.91, 0.34, 0.24);
+    addBox(wallParts, 10.385, 0.395, -8.2, 3.91, 0.034, 0.28);
 
-    // West rear screen plinth (X = -11.20, Z = -8.20..+3.60 -> length 11.80m)
-    addBox(wallParts, -11.2, 0.25, -2.3, 0.24, 0.42, 11.8);
-    addBox(wallParts, -11.2, 0.475, -2.3, 0.29, 0.036, 11.86);
+    // West rear screen plinth (X = -11.20, Z: -8.08..+3.60 / cap Z: -8.055..+3.63)
+    addBox(wallParts, -11.2, 0.25, -2.24, 0.24, 0.42, 11.68);
+    addBox(wallParts, -11.2, 0.475, -2.2125, 0.29, 0.036, 11.685);
 
-    // West front low step-down garden wall (X = -11.20, Z = +3.60..+6.40)
+    // West front low step-down garden wall (X = -11.20, Z: +3.60..+6.40 / cap Z: +3.63..+6.43)
     addBox(wallParts, -11.2, 0.23, 5.0, 0.24, 0.38, 2.8);
-    addBox(wallParts, -11.2, 0.435, 5.0, 0.29, 0.034, 2.86);
+    addBox(wallParts, -11.2, 0.435, 5.03, 0.29, 0.034, 2.8);
 
     // 2. Charcoal steel fence posts & horizontal cedar slat matrices
     const pMats: THREE.Matrix4[] = [];
@@ -227,7 +227,7 @@ export function PerimeterAndLighting() {
       mat.compose(p, q, s);
       lensParts.push(transformGeometry(lens, mat));
 
-      halos.push({ x: bx, y: by + 0.014, z: bz, scale: 1.75 });
+      halos.push({ x: bx, y: by + 0.026, z: bz, scale: 1.75 });
     }
 
     for (const up of UPLIGHT_SPECS) {
@@ -255,7 +255,7 @@ export function PerimeterAndLighting() {
       mat.compose(p, q, s);
       lensParts.push(transformGeometry(lens, mat));
 
-      halos.push({ x: ux, y: uy + 0.014, z: uz, scale: up.haloScale });
+      halos.push({ x: ux, y: uy + 0.026, z: uz, scale: up.haloScale });
     }
 
     const hPlane = new THREE.PlaneGeometry(1, 1);
@@ -403,6 +403,9 @@ export function PerimeterAndLighting() {
           opacity={0}
           blending={THREE.AdditiveBlending}
           depthWrite={false}
+          polygonOffset
+          polygonOffsetFactor={-2}
+          polygonOffsetUnits={-2}
           toneMapped={false}
         />
       </instancedMesh>

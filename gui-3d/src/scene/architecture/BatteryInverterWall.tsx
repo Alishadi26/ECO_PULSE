@@ -26,7 +26,7 @@ export function BatteryInverterWall() {
   const reservePercent = useEnergyStore((s) => s.state?.battery.reservePercent ?? 40);
   const solarOutputKw = useEnergyStore((s) => s.state?.solar.currentOutputKw ?? 0);
   const flow = useEnergyStore((s) => s.state?.flow);
-  const blackoutMode = useEnergyStore((s) => s.state?.blackoutMode ?? false);
+  const blackoutMode = useEnergyStore((s) => s.presentationVisualOverride?.blackoutMode ?? s.state?.blackoutMode ?? false);
   const alertType = useEnergyStore((s) => s.activeAlert?.type ?? null);
 
   const socBarMatRef = useRef<THREE.MeshStandardMaterial>(null);

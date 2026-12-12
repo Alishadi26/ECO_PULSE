@@ -119,7 +119,7 @@ export function TopHeaderBar() {
               background: isJava ? 'var(--color-battery)' : 'var(--color-solar)',
             }}
           />
-          <span>{isJava ? 'Java Backend :8080' : 'Standalone Sim'}</span>
+          <span>{isJava ? 'Java Backend :8080' : 'Demo Mode'}</span>
           {!isJava && <RefreshCw size={11} />}
         </button>
 

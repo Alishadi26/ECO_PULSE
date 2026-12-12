@@ -10,6 +10,7 @@ import {
   Layers,
   Menu,
   Moon,
+  Presentation,
   RefreshCw,
   ShieldAlert,
   SlidersHorizontal,
@@ -17,6 +18,7 @@ import {
   Video,
   X,
 } from 'lucide-react';
+import { apiClient } from '../simulation/ApiClient';
 import { useEnergyStore } from '../store/useEnergyStore';
 
 const STATUS_SHORT: Record<string, { label: string; color: string; bg: string }> = {
@@ -40,6 +42,7 @@ export function CircularIconRail() {
   const showTimeline = useEnergyStore((s) => s.showTimeline);
   const activeDrawer = useEnergyStore((s) => s.activeDrawer);
   const showcaseMode = useEnergyStore((s) => s.showcaseMode);
+  const presentationActive = useEnergyStore((s) => s.presentationActive);
 
   const [directorMenuOpen, setDirectorMenuOpen] = useState(false);
   const directorWrapRef = useRef<HTMLDivElement>(null);
@@ -54,6 +57,7 @@ export function CircularIconRail() {
   const toggleTheme = useEnergyStore((s) => s.toggleTheme);
   const retryJava = useEnergyStore((s) => s.retryJavaConnection);
   const startShowcase = useEnergyStore((s) => s.startShowcase);
+  const enterPresentation = useEnergyStore((s) => s.enterPresentation);
 
   useEffect(() => {
     if (!directorMenuOpen) return;
@@ -66,11 +70,12 @@ export function CircularIconRail() {
     return () => window.removeEventListener('pointerdown', onPointerDown);
   }, [directorMenuOpen]);
 
-  if (showcaseMode !== 'idle') {
+  if (showcaseMode !== 'idle' || presentationActive) {
     return null;
   }
 
   const isJava = state?.backendMode === 'java';
+  const isRemote = apiClient.isRemoteHosted();
   const statusInfo = STATUS_SHORT[state?.status ?? 'NORMAL'] ?? STATUS_SHORT.NORMAL;
 
   const railButtons = [
@@ -122,6 +127,16 @@ export function CircularIconRail() {
       active: false,
       icon: theme === 'light' ? <Moon size={16} /> : <Sun size={16} />,
       onClick: toggleTheme,
+    },
+    {
+      id: 'present',
+      label: '3D Presentation (P)',
+      active: false,
+      icon: <Presentation size={16} />,
+      onClick: () => {
+        setDirectorMenuOpen(false);
+        enterPresentation();
+      },
     },
     {
       id: 'director',
@@ -210,8 +225,16 @@ export function CircularIconRail() {
             </span>
             <button
               type="button"
-              onClick={() => void retryJava()}
-              title="Click to re-probe Java HttpServer on localhost:8080"
+              onClick={() => {
+                if (!isRemote) void retryJava();
+              }}
+              title={
+                isJava
+                  ? 'Connected to Java WebBridgeServer on localhost:8080'
+                  : isRemote
+                    ? 'Running interactive client-side EcoPulse simulation (Demo Mode)'
+                    : 'Demo Mode — click to reconnect to local Java backend on localhost:8080'
+              }
               style={{
                 display: 'flex',
                 alignItems: 'center',
@@ -233,8 +256,8 @@ export function CircularIconRail() {
                   background: isJava ? 'var(--color-battery)' : 'var(--color-solar)',
                 }}
               />
-              <span>{isJava ? 'Java :8080' : 'Standalone'}</span>
-              {!isJava && <RefreshCw size={9} />}
+              <span>{isJava ? 'Java :8080' : 'Demo Mode'}</span>
+              {!isJava && !isRemote && <RefreshCw size={9} />}
             </button>
           </div>
         )}
@@ -251,7 +274,7 @@ export function CircularIconRail() {
             pointerEvents: railExpanded ? 'auto' : 'none',
             opacity: railExpanded ? 1 : 0,
             transform: railExpanded ? 'translateY(0)' : 'translateY(-10px)',
-            maxHeight: railExpanded ? 460 : 0,
+            maxHeight: railExpanded ? 520 : 0,
             overflow: railExpanded ? 'visible' : 'hidden',
             transition: 'opacity 180ms ease, transform 180ms ease, max-height 200ms ease',
           }}

@@ -131,11 +131,11 @@ interface PlanterSpec {
 
 const PLANTERS: PlanterSpec[] = [
   // Front-West architectural planter
-  { cx: -6.45, cy: 0.24, cz: 5.05, w: 2.05, h: 0.28, d: 1.15 },
+  { cx: -6.45, cy: 0.22, cz: 5.05, w: 2.05, h: 0.32, d: 1.15 },
   // Front-East architectural planter
-  { cx: 5.8, cy: 0.24, cz: 4.85, w: 2.05, h: 0.28, d: 1.15 },
+  { cx: 5.8, cy: 0.22, cz: 4.85, w: 2.05, h: 0.32, d: 1.15 },
   // NW Courtyard planter (clear of West wall at X = -5.72)
-  { cx: -6.85, cy: 0.24, cz: -4.15, w: 1.95, h: 0.28, d: 1.1 },
+  { cx: -6.85, cy: 0.22, cz: -4.15, w: 1.95, h: 0.32, d: 1.1 },
 ];
 
 interface InstanceSpec {
@@ -210,23 +210,23 @@ export function GardenPlantersAndFoliage() {
       addBox(wallParts, pl.cx - pl.w * 0.5 + wallT * 0.5, pl.cy, pl.cz, wallT, pl.h, pl.d - wallT * 2);
       addBox(wallParts, pl.cx + pl.w * 0.5 - wallT * 0.5, pl.cy, pl.cz, wallT, pl.h, pl.d - wallT * 2);
 
-      // Architectural coping rim lip (top at y = 0.405m)
+      // Architectural coping rim lip (top at y = 0.411m, zero coplanar corner overlap)
       const capY = pl.cy + pl.h * 0.5 + 0.015;
       const capT = 0.125;
       const ov = 0.025;
       addBox(wallParts, pl.cx, capY, pl.cz + pl.d * 0.5 - wallT * 0.5, pl.w + ov, 0.032, capT);
       addBox(wallParts, pl.cx, capY, pl.cz - pl.d * 0.5 + wallT * 0.5, pl.w + ov, 0.032, capT);
-      addBox(wallParts, pl.cx - pl.w * 0.5 + wallT * 0.5, capY, pl.cz, capT, 0.032, pl.d - wallT * 1.4);
-      addBox(wallParts, pl.cx + pl.w * 0.5 - wallT * 0.5, capY, pl.cz, capT, 0.032, pl.d - wallT * 1.4);
+      addBox(wallParts, pl.cx - pl.w * 0.5 + wallT * 0.5, capY, pl.cz, capT, 0.032, pl.d - wallT - capT);
+      addBox(wallParts, pl.cx + pl.w * 0.5 - wallT * 0.5, capY, pl.cz, capT, 0.032, pl.d - wallT - capT);
 
       // Recessed textured mulch/pebble soil bed inside hollow planter (top at y = 0.355m)
       addBox(mulchParts, pl.cx, pl.cy + pl.h * 0.5 - 0.04, pl.cz, pl.w - wallT * 1.9, 0.03, pl.d - wallT * 1.9);
     }
 
-    // Recessed mulch disks inside all 6 architectural tree-ring collars
+    // Recessed mulch disks inside all 6 architectural tree-ring collars (solid Y: -0.020..+0.083)
     for (const ring of TREE_RING_SPECS) {
-      const disk = new THREE.CylinderGeometry(ring.innerRadius + 0.01, ring.innerRadius + 0.01, 0.03, 14);
-      p.set(ring.x, 0.068, ring.z);
+      const disk = new THREE.CylinderGeometry(ring.innerRadius, ring.innerRadius, 0.103, 16);
+      p.set(ring.x, 0.0315, ring.z);
       q.identity();
       s.set(1, 1, 1);
       mat.compose(p, q, s);
@@ -380,8 +380,8 @@ export function GardenPlantersAndFoliage() {
         // Entry walkway river-pebble border channel (edges around the 4 stepping slabs)
         const side = i % 2 === 0 ? -1 : 1;
         px = -1.1 + side * (1.16 + hash1(seed) * 0.14);
-        pz = 6.18 + hash1(seed + 1) * 2.48;
-        py = 0.073;
+        pz = 6.32 + hash1(seed + 1) * 2.32;
+        py = 0.082;
       }
 
       const ps = 0.75 + hash1(seed + 2) * 0.85;

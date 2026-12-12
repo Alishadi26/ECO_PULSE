@@ -256,7 +256,7 @@ export function WeatherEffects() {
   useFrame((frameState, delta) => {
     const store = useEnergyStore.getState();
     const hour = store.continuousHour;
-    const w: WeatherType = store.state?.weather ?? 'SUNNY';
+    const w: WeatherType = store.presentationVisualOverride?.weather ?? store.state?.weather ?? 'SUNNY';
 
     const sunAngle = ((hour - 6) / 12) * Math.PI;
     const elevation = Math.sin(sunAngle);

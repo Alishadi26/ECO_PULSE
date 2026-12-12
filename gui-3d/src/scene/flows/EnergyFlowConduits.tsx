@@ -56,7 +56,7 @@ function FlowLane({ curve, color, kw, reverse = false }: FlowLaneProps) {
 
 export function EnergyFlowConduits() {
   const flow = useEnergyStore((s) => s.state?.flow);
-  const blackout = useEnergyStore((s) => s.state?.blackoutMode ?? false);
+  const blackout = useEnergyStore((s) => s.presentationVisualOverride?.blackoutMode ?? s.state?.blackoutMode ?? false);
   const alertType = useEnergyStore((s) => s.activeAlert?.type ?? null);
   const cutaway = useEnergyStore((s) => s.cutaway);
   const cameraPreset = useEnergyStore((s) => s.cameraPreset);

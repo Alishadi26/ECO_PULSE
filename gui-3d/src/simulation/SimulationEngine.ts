@@ -110,7 +110,7 @@ export class StandaloneSimulationEngine {
   private customCounter = 100;
 
   constructor() {
-    this.log('INFO', 'Standalone Mode Ready', 'Initialized 4.0 kWp solar, 8.0 kWh LFP battery (80% SOC), and 8.0 kW grid.');
+    this.log('INFO', 'Demo Mode Ready', 'Initialized 4.0 kWp solar, 8.0 kWh LFP battery (80% SOC), and 8.0 kW grid.');
   }
 
   public getState(alert: EnergyAlert | null = null, shedApplianceIds: string[] = []): EnergyState {

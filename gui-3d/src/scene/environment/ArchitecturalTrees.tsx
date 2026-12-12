@@ -5,7 +5,7 @@ import { useEnergyStore } from '../../store/useEnergyStore';
 import { WeatherType } from '../../types/energy';
 import { getPbrTextures } from '../textures/pbrTextures';
 import { TREE_RING_SPECS, type TreeRingSpec } from './lawnLayout';
-import { mergeStaticGeometries, transformGeometry } from './mergeGeometries';
+import { mergeStaticGeometries } from './mergeGeometries';
 
 export { TREE_RING_SPECS };
 export type { TreeRingSpec };
@@ -1246,11 +1246,6 @@ export function ArchitecturalTrees() {
     const cypressMid = new THREE.Color('#435D39');
     const cypressTip = new THREE.Color('#76915F');
 
-    const mat = new THREE.Matrix4();
-    const q = new THREE.Quaternion();
-    const p = new THREE.Vector3();
-    const s = new THREE.Vector3();
-
     // 1. Sculpted multi-stem Olive skeletons (3-tier branching) + airy open silvery-sage sprigs
     for (const olive of OLIVE_SPECS) {
       const ox = olive.baseX;
@@ -1430,23 +1425,27 @@ export function ArchitecturalTrees() {
       }
     }
 
-    // 3. Architectural concrete/charcoal tree-ring collars
+    // 3. Architectural concrete/charcoal tree-ring collars (seamless extruded rings, Y: -0.020..+0.120)
     for (const spec of TREE_RING_SPECS) {
-      const segs = 12;
-      const midR = (spec.outerRadius + spec.innerRadius) * 0.5;
-      const thick = spec.outerRadius - spec.innerRadius;
-      const segLen = 2 * midR * Math.sin(Math.PI / segs) + 0.025;
-      for (let sIdx = 0; sIdx < segs; sIdx++) {
-        const a = (sIdx / segs) * Math.PI * 2;
-        const bx = spec.x + Math.cos(a) * midR;
-        const bz = spec.z + Math.sin(a) * midR;
-        const box = new THREE.BoxGeometry(thick, 0.09, segLen);
-        p.set(bx, 0.075, bz);
-        q.setFromEuler(new THREE.Euler(0, -a, 0));
-        s.set(1, 1, 1);
-        mat.compose(p, q, s);
-        ringParts.push(transformGeometry(box, mat));
+      const outerShape = new THREE.Shape();
+      outerShape.absarc(0, 0, spec.outerRadius, 0, Math.PI * 2, false);
+      const hole = new THREE.Path();
+      hole.absarc(0, 0, spec.innerRadius, 0, Math.PI * 2, true);
+      outerShape.holes.push(hole);
+
+      const collarGeo = new THREE.ExtrudeGeometry(outerShape, {
+        depth: 0.14,
+        bevelEnabled: false,
+        curveSegments: 16,
+      });
+      collarGeo.rotateX(-Math.PI / 2);
+      collarGeo.translate(spec.x, -0.02, spec.z);
+      const rUv = collarGeo.getAttribute('uv') as THREE.BufferAttribute;
+      for (let i = 0; i < rUv.count; i++) {
+        rUv.setXY(i, rUv.getX(i) * 0.5, rUv.getY(i) * 0.5);
       }
+      rUv.needsUpdate = true;
+      ringParts.push(collarGeo);
     }
 
     const oGeo = createOliveSprigGeo();

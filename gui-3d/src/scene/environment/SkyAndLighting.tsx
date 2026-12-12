@@ -273,7 +273,7 @@ export function SkyAndLighting() {
   useFrame((frameState, delta) => {
     const store = useEnergyStore.getState();
     const { isPlaying, playbackHoursPerSecond, theme, state } = store;
-    const weather: WeatherType = state?.weather ?? 'SUNNY';
+    const weather: WeatherType = store.presentationVisualOverride?.weather ?? state?.weather ?? 'SUNNY';
 
     let hour = store.continuousHour;
     if (isPlaying) {
@@ -484,8 +484,8 @@ export function SkyAndLighting() {
         shadow-camera-right={18}
         shadow-camera-top={18}
         shadow-camera-bottom={-18}
-        shadow-bias={-0.0003}
-        shadow-normalBias={0.025}
+        shadow-bias={-0.0004}
+        shadow-normalBias={0.032}
       />
 
       {/* Non-shadow-casting architectural dusk/night pools under front soffit & walkway bollards */}

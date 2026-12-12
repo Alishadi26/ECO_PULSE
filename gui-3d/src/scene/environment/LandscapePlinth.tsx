@@ -27,7 +27,7 @@ export function LandscapePlinth() {
     [],
   );
 
-  const { hollowCurbGeo, steppingPaversGeo, pebbleDrainageGeo, lawnGeo } = useMemo(() => {
+  const { hollowCurbGeo, terraceGeo, steppingPaversGeo, pebbleDrainageGeo, lawnGeo } = useMemo(() => {
     const curbParts: THREE.BufferGeometry[] = [];
     const paverParts: THREE.BufferGeometry[] = [];
     const pebbleParts: THREE.BufferGeometry[] = [];
@@ -54,37 +54,62 @@ export function LandscapePlinth() {
       target.push(transformGeometry(box, mat));
     };
 
-    // 1. Hollow 4-sided perimeter concrete curb (top at y = 0.09m, leaving interior lawn exposed!)
+    // 1. Hollow 4-sided perimeter concrete curb (solid to y = -0.06, trimmed at corners with zero overlap)
     // North curb (Z = -8.20, X: -11.30..+12.30)
-    addBox(curbParts, 0.5, 0.045, -8.2, 23.6, 0.09, 0.22);
-    // West curb (X = -11.20, Z: -8.30..+8.90)
-    addBox(curbParts, -11.2, 0.045, 0.3, 0.22, 0.09, 17.2);
-    // East curb (X = +12.20, Z: -8.30..+8.90)
-    addBox(curbParts, 12.2, 0.045, 0.3, 0.22, 0.09, 17.2);
+    addBox(curbParts, 0.5, 0.015, -8.2, 23.6, 0.15, 0.22);
+    // West curb (X = -11.20, Z: -8.09..+8.69)
+    addBox(curbParts, -11.2, 0.015, 0.3, 0.22, 0.15, 16.78);
+    // East curb (X = +12.20, Z: -8.09..+8.69)
+    addBox(curbParts, 12.2, 0.015, 0.3, 0.22, 0.15, 16.78);
     // South-West curb segment (X: -11.30..-2.35)
-    addBox(curbParts, -6.825, 0.045, 8.8, 8.95, 0.09, 0.22);
-    // Flush walkway threshold across front entry (X: -2.35..+0.15, top at y = 0.062m)
-    addBox(curbParts, -1.1, 0.031, 8.8, 2.5, 0.062, 0.22);
+    addBox(curbParts, -6.825, 0.015, 8.8, 8.95, 0.15, 0.22);
+    // Flush walkway threshold across front entry (X: -2.35..+0.15, top at y = 0.078m flush with entry pebble bed)
+    addBox(curbParts, -1.1, 0.009, 8.8, 2.5, 0.138, 0.22);
     // South-East curb segment (X: +0.15..+12.30)
-    addBox(curbParts, 6.225, 0.045, 8.8, 12.15, 0.09, 0.22);
+    addBox(curbParts, 6.225, 0.015, 8.8, 12.15, 0.15, 0.22);
 
-    // 2. Honed warm travertine stepping pavers (intermediate step + 4 front slabs + 4 West stepping stones)
-    addBox(paverParts, -1.1, 0.145, 5.95, 2.4, 0.05, 0.44);
-    for (const sz of [6.38, 7.06, 7.74, 8.42]) {
-      addBox(paverParts, -1.1, 0.0725, sz, 2.25, 0.055, 0.54);
+    // 2. Unified seamless Travertine Terrace + Front Patio Deck (Y: -0.020..+0.200)
+    const terraceShape = new THREE.Shape();
+    terraceShape.moveTo(-7.3, -5.7);
+    terraceShape.lineTo(-6.2, -5.7);
+    terraceShape.lineTo(-6.2, -6.0);
+    terraceShape.lineTo(4.6, -6.0);
+    terraceShape.lineTo(4.6, -5.7);
+    terraceShape.lineTo(6.9, -5.7);
+    terraceShape.lineTo(6.9, 4.9);
+    terraceShape.lineTo(-7.3, 4.9);
+    terraceShape.closePath();
+    const terraceExtruded = new THREE.ExtrudeGeometry(terraceShape, {
+      depth: 0.22,
+      bevelEnabled: false,
+      curveSegments: 1,
+    });
+    terraceExtruded.rotateX(-Math.PI / 2);
+    terraceExtruded.translate(0, -0.02, 0);
+    // Normalize world-meter ExtrudeGeometry UVs so travertineMap (repeat 4x4) matches original tile scale 1:1
+    const tUv = terraceExtruded.getAttribute('uv') as THREE.BufferAttribute;
+    for (let i = 0; i < tUv.count; i++) {
+      tUv.setXY(i, tUv.getX(i) / 14.2, tUv.getY(i) / 10.6);
+    }
+    tUv.needsUpdate = true;
+
+    // 3. Honed warm travertine stepping pavers (solid from y = -0.020, zero coplanar overlap)
+    addBox(paverParts, -1.1, 0.0675, 6.14, 2.4, 0.175, 0.28);
+    for (const sz of [6.58, 7.2, 7.82, 8.44]) {
+      addBox(paverParts, -1.1, 0.0425, sz, 2.25, 0.125, 0.46);
     }
     for (const wz of [3.4, 2.65, 1.9, 1.15]) {
-      addBox(paverParts, -7.75, 0.062, wz, 0.85, 0.045, 0.48);
+      addBox(paverParts, -7.7, 0.042, wz, 0.74, 0.124, 0.48);
     }
 
-    // 3. Recessed river-pebble entry walkway bed & narrow terrace drainage border
-    addBox(pebbleParts, -1.1, 0.064, 7.4, 2.6, 0.014, 2.76);
-    // West terrace drainage gravel strip (hugging X = -7.30)
-    addBox(pebbleParts, -7.41, 0.064, 0.34, 0.22, 0.016, 10.72);
+    // 4. Recessed river-pebble entry walkway bed & narrow terrace drainage border (Y: -0.020..+0.078)
+    addBox(pebbleParts, -1.1, 0.029, 7.345, 2.6, 0.098, 2.69);
+    // West terrace drainage gravel strip (hugging X = -7.30, trimmed at Z = -4.90)
+    addBox(pebbleParts, -7.41, 0.029, 0.4, 0.22, 0.098, 10.6);
     // North terrace drainage gravel strip (hugging Z = -4.90)
-    addBox(pebbleParts, -0.31, 0.064, -5.01, 14.42, 0.016, 0.22);
+    addBox(pebbleParts, -0.31, 0.029, -5.01, 14.42, 0.098, 0.22);
 
-    // 4. Lawn slab BoxGeometry with world-space uv1 for 1:1 foundation/paver/planter AO
+    // 5. Lawn slab BoxGeometry with world-space uv1 for 1:1 foundation/paver/planter AO
     const lawnBox = new THREE.BoxGeometry(LAWN_BOUNDS.width, 0.1, LAWN_BOUNDS.depth);
     const posAttr = lawnBox.getAttribute('position') as THREE.BufferAttribute;
     const uv1 = new Float32Array(posAttr.count * 2);
@@ -100,6 +125,7 @@ export function LandscapePlinth() {
 
     return {
       hollowCurbGeo: mergeStaticGeometries(curbParts),
+      terraceGeo: terraceExtruded,
       steppingPaversGeo: mergeStaticGeometries(paverParts),
       pebbleDrainageGeo: mergeStaticGeometries(pebbleParts),
       lawnGeo: lawnBox,
@@ -145,13 +171,14 @@ export function LandscapePlinth() {
   useEffect(() => {
     return () => {
       hollowCurbGeo.dispose();
+      terraceGeo.dispose();
       steppingPaversGeo.dispose();
       pebbleDrainageGeo.dispose();
       lawnGeo.dispose();
       lawnMaterial.dispose();
       lawnFoundationAo.dispose();
     };
-  }, [hollowCurbGeo, steppingPaversGeo, pebbleDrainageGeo, lawnGeo, lawnMaterial, lawnFoundationAo]);
+  }, [hollowCurbGeo, terraceGeo, steppingPaversGeo, pebbleDrainageGeo, lawnGeo, lawnMaterial, lawnFoundationAo]);
 
   useFrame(() => {
     if (!outerGroundMatRef.current) return;
@@ -183,7 +210,7 @@ export function LandscapePlinth() {
   return (
     <group>
       {/* 1. Seamless studio ground plane extending past fog far-plane */}
-      <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, -0.04, 0]} receiveShadow>
+      <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, -0.06, 0]} receiveShadow>
         <circleGeometry args={[122, 64]} />
         <meshStandardMaterial ref={outerGroundMatRef} color="#CFD5DA" roughness={0.95} metalness={0} />
       </mesh>
@@ -203,22 +230,8 @@ export function LandscapePlinth() {
         />
       </mesh>
 
-      {/* 4. Elevated main villa honed warm travertine terrace plinth */}
-      <mesh position={[-0.2, 0.11, 0.4]} castShadow receiveShadow>
-        <boxGeometry args={[14.2, 0.18, 10.6]} />
-        <meshStandardMaterial
-          map={textures.travertineMap}
-          bumpMap={textures.travertineBump}
-          roughnessMap={textures.travertineRoughness}
-          bumpScale={0.018}
-          color={travertineColor}
-          roughness={travertineRoughness}
-        />
-      </mesh>
-
-      {/* 5. Front travertine patio deck extension */}
-      <mesh position={[-0.8, 0.12, 4.9]} castShadow receiveShadow>
-        <boxGeometry args={[10.8, 0.16, 2.2]} />
+      {/* 4. Unified elevated main villa honed warm travertine terrace & front patio deck */}
+      <mesh geometry={terraceGeo} castShadow receiveShadow>
         <meshStandardMaterial
           map={textures.travertineMap}
           bumpMap={textures.travertineBump}
@@ -253,8 +266,8 @@ export function LandscapePlinth() {
       </mesh>
 
       {/* 8. East technical concrete service apron under battery & utility conduit */}
-      <mesh position={[6.55, 0.09, -0.4]} receiveShadow castShadow>
-        <boxGeometry args={[2.4, 0.12, 5.2]} />
+      <mesh position={[7.325, 0.0625, -0.4]} receiveShadow castShadow>
+        <boxGeometry args={[0.85, 0.165, 5.2]} />
         <meshStandardMaterial
           map={textures.concreteMap}
           bumpMap={textures.concreteBump}

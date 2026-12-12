@@ -32,6 +32,8 @@ export function CameraRig() {
   const controlsRef = useRef<OrbitControlsImpl>(null);
   const autoOrbit = useEnergyStore((s) => s.autoOrbit);
   const showcaseActive = useEnergyStore((s) => s.showcaseMode !== 'idle');
+  const presentationActive = useEnergyStore((s) => s.presentationActive);
+  const directorActive = showcaseActive || presentationActive;
   const cameraPreset = useEnergyStore((s) => s.cameraPreset);
   const transitionNonce = useEnergyStore((s) => s.cameraTransitionNonce);
 
@@ -68,6 +70,8 @@ export function CameraRig() {
 
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.ctrlKey || e.metaKey || e.altKey || isTypingElement(e.target)) return;
+      const store = useEnergyStore.getState();
+      if (store.showcaseMode !== 'idle' || store.presentationActive) return;
       const code = e.code;
       if (
         code === 'KeyW' ||
@@ -114,7 +118,8 @@ export function CameraRig() {
   }, [gl]);
 
   useFrame((state, delta) => {
-    if (useEnergyStore.getState().showcaseMode !== 'idle') return;
+    const store = useEnergyStore.getState();
+    if (store.showcaseMode !== 'idle' || store.presentationActive) return;
     const controls = controlsRef.current;
     if (!controls) return;
 
@@ -183,13 +188,13 @@ export function CameraRig() {
     <OrbitControls
       ref={controlsRef}
       makeDefault
-      enabled={!showcaseActive}
+      enabled={!directorActive}
       enableDamping
       dampingFactor={0.06}
       enablePan
       panSpeed={0.95}
       zoomSpeed={1.0}
-      autoRotate={autoOrbit && !showcaseActive}
+      autoRotate={autoOrbit && !directorActive}
       autoRotateSpeed={0.65}
       minDistance={1.2}
       maxDistance={45}

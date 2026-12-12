@@ -443,9 +443,9 @@ export function RoomFurnishings() {
 
   return (
     <group>
-      {/* Woven wool flatweave area rug with geometric border */}
-      <mesh position={[-2.6, 0.226, 0.15]} receiveShadow>
-        <boxGeometry args={[4.2, 0.014, 3.3]} />
+      {/* Woven wool flatweave area rug with geometric border (Y: 0.216..0.238, +0.018m above Oak floor) */}
+      <mesh position={[-2.6, 0.227, 0.15]} receiveShadow>
+        <boxGeometry args={[4.2, 0.022, 3.3]} />
         <meshStandardMaterial
           map={textures.rugMap}
           bumpMap={textures.rugBump}
@@ -558,9 +558,16 @@ export function RoomFurnishings() {
       </mesh>
 
       {/* 4-Zone Glass Induction Cooktop */}
-      <mesh position={[4.68, 1.128, 0.28]} rotation={[-Math.PI / 2, 0, 0]}>
+      <mesh position={[4.68, 1.132, 0.28]} rotation={[-Math.PI / 2, 0, 0]}>
         <planeGeometry args={[0.72, 0.48]} />
-        <meshStandardMaterial map={cooktopTex} roughness={0.14} metalness={0.35} />
+        <meshStandardMaterial
+          map={cooktopTex}
+          roughness={0.14}
+          metalness={0.35}
+          polygonOffset
+          polygonOffsetFactor={-2}
+          polygonOffsetUnits={-2}
+        />
       </mesh>
 
       {/* Warm 2700K Under-Cabinet Task LED Strip (synced with Room Lighting) */}
@@ -575,17 +582,35 @@ export function RoomFurnishings() {
       </mesh>
 
       {/* Framed Architectural Diptych Artwork (Living-Utility Wall) + West Pier Companion */}
-      <mesh position={[0.691, 1.78, -2.62]} rotation={[0, -Math.PI / 2, 0]}>
+      <mesh position={[0.688, 1.78, -2.62]} rotation={[0, -Math.PI / 2, 0]}>
         <planeGeometry args={[0.54, 0.78]} />
-        <meshStandardMaterial map={artTexArch} roughness={0.7} />
+        <meshStandardMaterial
+          map={artTexArch}
+          roughness={0.7}
+          polygonOffset
+          polygonOffsetFactor={-2}
+          polygonOffsetUnits={-2}
+        />
       </mesh>
-      <mesh position={[0.691, 1.78, -1.92]} rotation={[0, -Math.PI / 2, 0]}>
+      <mesh position={[0.688, 1.78, -1.92]} rotation={[0, -Math.PI / 2, 0]}>
         <planeGeometry args={[0.54, 0.78]} />
-        <meshStandardMaterial map={artTexHorizon} roughness={0.7} />
+        <meshStandardMaterial
+          map={artTexHorizon}
+          roughness={0.7}
+          polygonOffset
+          polygonOffsetFactor={-2}
+          polygonOffsetUnits={-2}
+        />
       </mesh>
-      <mesh position={[-5.441, 1.78, 2.48]} rotation={[0, Math.PI / 2, 0]}>
+      <mesh position={[-5.438, 1.78, 2.48]} rotation={[0, Math.PI / 2, 0]}>
         <planeGeometry args={[0.54, 0.78]} />
-        <meshStandardMaterial map={artTexArch} roughness={0.7} />
+        <meshStandardMaterial
+          map={artTexArch}
+          roughness={0.7}
+          polygonOffset
+          polygonOffsetFactor={-2}
+          polygonOffsetUnits={-2}
+        />
       </mesh>
     </group>
   );

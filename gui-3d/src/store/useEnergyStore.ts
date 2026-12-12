@@ -11,6 +11,26 @@ import {
 export type DrawerKind = 'appliances' | 'protection' | null;
 export type ShowcaseMode = 'idle' | 'tour' | 'record';
 export type ShowcaseEventBadge = { label: string; tone: 'danger' | 'warning' | 'info' } | null;
+export type PresentationTemplateId = 'documentary' | 'mission';
+
+export interface PresentationVisualOverride {
+  weather?: WeatherType;
+  blackoutMode?: boolean;
+}
+
+interface SavedPresentationSnapshot {
+  continuousHour: number;
+  cutaway: boolean;
+  cameraPreset: CameraPresetId;
+  autoOrbit: boolean;
+  isPlaying: boolean;
+  zenHideUi: boolean;
+  showKpis: boolean;
+  showCameraBar: boolean;
+  showTimeline: boolean;
+  railExpanded: boolean;
+  activeDrawer: DrawerKind;
+}
 
 interface SavedUiSnapshot {
   zenHideUi: boolean;
@@ -53,6 +73,11 @@ interface EnergyStore {
   showcaseStopSave: boolean;
   showcaseLastNotice: string | null;
   savedUiState: SavedUiSnapshot | null;
+  presentationActive: boolean;
+  presentationSlideIndex: number;
+  presentationTemplate: PresentationTemplateId;
+  presentationVisualOverride: PresentationVisualOverride | null;
+  savedPresentationState: SavedPresentationSnapshot | null;
 
   initialize: () => Promise<void>;
   retryJavaConnection: () => Promise<void>;
@@ -99,6 +124,13 @@ interface EnergyStore {
   finishShowcaseCleanup: (notice?: string | null) => Promise<void>;
   clearShowcaseNotice: () => void;
   syncHourQuietly: (intHour: number) => Promise<void>;
+  enterPresentation: (template?: PresentationTemplateId) => void;
+  exitPresentation: () => void;
+  setPresentationSlide: (index: number) => void;
+  nextPresentationSlide: () => void;
+  prevPresentationSlide: () => void;
+  setPresentationTemplate: (template: PresentationTemplateId) => void;
+  setPresentationVisualOverride: (override: PresentationVisualOverride | null) => void;
 }
 
 function getInitialTheme(): ThemeMode {
@@ -154,6 +186,11 @@ export const useEnergyStore = create<EnergyStore>((set, get) => {
     showcaseStopSave: false,
     showcaseLastNotice: null,
     savedUiState: null,
+    presentationActive: false,
+    presentationSlideIndex: 0,
+    presentationTemplate: 'documentary',
+    presentationVisualOverride: null,
+    savedPresentationState: null,
 
     initialize: async () => {
       const initial = await apiClient.probeAndFetchState();
@@ -372,5 +409,72 @@ export const useEnergyStore = create<EnergyStore>((set, get) => {
       const next = await apiClient.setHour(clamped);
       set({ state: next });
     },
+
+    enterPresentation: (template) =>
+      set((prev) => ({
+        savedPresentationState: prev.presentationActive
+          ? prev.savedPresentationState
+          : {
+              continuousHour: prev.continuousHour,
+              cutaway: prev.cutaway,
+              cameraPreset: prev.cameraPreset,
+              autoOrbit: prev.autoOrbit,
+              isPlaying: prev.isPlaying,
+              zenHideUi: prev.zenHideUi,
+              showKpis: prev.showKpis,
+              showCameraBar: prev.showCameraBar,
+              showTimeline: prev.showTimeline,
+              railExpanded: prev.railExpanded,
+              activeDrawer: prev.activeDrawer,
+            },
+        presentationActive: true,
+        presentationSlideIndex: 0,
+        presentationTemplate: template ?? prev.presentationTemplate,
+        isPlaying: false,
+        autoOrbit: false,
+        activeDrawer: null,
+        showcaseMode: 'idle',
+      })),
+
+    exitPresentation: () =>
+      set((prev) => {
+        const saved = prev.savedPresentationState;
+        return {
+          presentationActive: false,
+          presentationVisualOverride: null,
+          savedPresentationState: null,
+          continuousHour: saved ? saved.continuousHour : prev.continuousHour,
+          cutaway: saved ? saved.cutaway : false,
+          cameraPreset: saved ? saved.cameraPreset : 'overview',
+          autoOrbit: saved ? saved.autoOrbit : false,
+          isPlaying: saved ? saved.isPlaying : false,
+          zenHideUi: saved ? saved.zenHideUi : false,
+          showKpis: saved ? saved.showKpis : false,
+          showCameraBar: saved ? saved.showCameraBar : false,
+          showTimeline: saved ? saved.showTimeline : true,
+          railExpanded: saved ? saved.railExpanded : true,
+          activeDrawer: saved ? saved.activeDrawer : null,
+          cameraTransitionNonce: prev.cameraTransitionNonce + 1,
+        };
+      }),
+
+    setPresentationSlide: (index) =>
+      set({
+        presentationSlideIndex: Math.max(0, Math.min(8, index)),
+      }),
+
+    nextPresentationSlide: () =>
+      set((prev) => ({
+        presentationSlideIndex: Math.min(8, prev.presentationSlideIndex + 1),
+      })),
+
+    prevPresentationSlide: () =>
+      set((prev) => ({
+        presentationSlideIndex: Math.max(0, prev.presentationSlideIndex - 1),
+      })),
+
+    setPresentationTemplate: (template) => set({ presentationTemplate: template }),
+
+    setPresentationVisualOverride: (override) => set({ presentationVisualOverride: override }),
   };
 });

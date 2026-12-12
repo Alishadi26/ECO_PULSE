@@ -4,7 +4,7 @@ import { useEnergyStore } from '../../store/useEnergyStore';
 import { mergeStaticGeometries, transformGeometry } from '../environment/mergeGeometries';
 
 export function UtilityGridPole() {
-  const blackoutMode = useEnergyStore((s) => s.state?.blackoutMode ?? false);
+  const blackoutMode = useEnergyStore((s) => s.presentationVisualOverride?.blackoutMode ?? s.state?.blackoutMode ?? false);
   const gridImportKw = useEnergyStore((s) => s.state?.flow.gridToHomeKw ?? 0);
   const gridToBatKw = useEnergyStore((s) => s.state?.flow.gridToBatteryKw ?? 0);
   const totalGridKw = gridImportKw + gridToBatKw;

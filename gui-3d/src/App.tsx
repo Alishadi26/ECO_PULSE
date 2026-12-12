@@ -1,6 +1,7 @@
 import { useEffect } from 'react';
 import { EcoPulseCanvas } from './scene/EcoPulseCanvas';
-import { useEnergyStore } from './store/useEnergyStore';
+import { PresentationTemplateId, useEnergyStore } from './store/useEnergyStore';
+import { PresentationOverlay } from './presentation/PresentationOverlay';
 import { ApplianceControlDrawer } from './ui/ApplianceControlDrawer';
 import { CameraPresetBar } from './ui/CameraPresetBar';
 import { CircularIconRail } from './ui/CircularIconRail';
@@ -20,29 +21,94 @@ export default function App() {
   const showTimeline = useEnergyStore((s) => s.showTimeline);
   const activeDrawer = useEnergyStore((s) => s.activeDrawer);
   const showcaseMode = useEnergyStore((s) => s.showcaseMode);
+  const presentationActive = useEnergyStore((s) => s.presentationActive);
   const toggleZenHideUi = useEnergyStore((s) => s.toggleZenHideUi);
   const requestStopShowcase = useEnergyStore((s) => s.requestStopShowcase);
+  const enterPresentation = useEnergyStore((s) => s.enterPresentation);
+  const exitPresentation = useEnergyStore((s) => s.exitPresentation);
+  const nextPresentationSlide = useEnergyStore((s) => s.nextPresentationSlide);
+  const prevPresentationSlide = useEnergyStore((s) => s.prevPresentationSlide);
+  const setPresentationTemplate = useEnergyStore((s) => s.setPresentationTemplate);
 
   useEffect(() => {
     void initialize();
   }, [initialize]);
 
   useEffect(() => {
+    const params = new URLSearchParams(window.location.search);
+    const presentParam = params.get('present');
+    if (presentParam === '1' || presentParam === 'true') {
+      const tplParam = params.get('template');
+      const map: Record<string, PresentationTemplateId> = {
+        '1': 'documentary',
+        documentary: 'documentary',
+        '2': 'mission',
+        mission: 'mission',
+      };
+      const chosen = tplParam ? map[tplParam.toLowerCase()] : undefined;
+      enterPresentation(chosen);
+    }
+  }, [enterPresentation]);
+
+  useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.ctrlKey || e.metaKey || e.altKey) return;
-      const currentShowcase = useEnergyStore.getState().showcaseMode;
-      if (e.key === 'Escape' && currentShowcase !== 'idle') {
-        e.preventDefault();
-        requestStopShowcase(false);
-        return;
-      }
-      if (currentShowcase !== 'idle') return;
 
       const target = e.target as HTMLElement | null;
       const tag = target?.tagName;
       if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || target?.isContentEditable) {
         return;
       }
+
+      const store = useEnergyStore.getState();
+      if (e.key === 'Escape') {
+        if (store.showcaseMode !== 'idle') {
+          e.preventDefault();
+          requestStopShowcase(false);
+          return;
+        }
+        if (store.presentationActive) {
+          e.preventDefault();
+          exitPresentation();
+          return;
+        }
+      }
+      if (store.showcaseMode !== 'idle') return;
+
+      if (e.key === 'p' || e.key === 'P') {
+        e.preventDefault();
+        if (store.presentationActive) {
+          exitPresentation();
+        } else {
+          enterPresentation();
+        }
+        return;
+      }
+
+      if (store.presentationActive) {
+        if (e.key === 'ArrowRight' || e.key === ' ') {
+          e.preventDefault();
+          nextPresentationSlide();
+          return;
+        }
+        if (e.key === 'ArrowLeft') {
+          e.preventDefault();
+          prevPresentationSlide();
+          return;
+        }
+        if (e.key === '1') {
+          e.preventDefault();
+          setPresentationTemplate('documentary');
+          return;
+        }
+        if (e.key === '2') {
+          e.preventDefault();
+          setPresentationTemplate('mission');
+          return;
+        }
+        return;
+      }
+
       if (e.key === 'h' || e.key === 'H') {
         e.preventDefault();
         toggleZenHideUi();
@@ -50,7 +116,15 @@ export default function App() {
     };
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-  }, [toggleZenHideUi, requestStopShowcase]);
+  }, [
+    toggleZenHideUi,
+    requestStopShowcase,
+    enterPresentation,
+    exitPresentation,
+    nextPresentationSlide,
+    prevPresentationSlide,
+    setPresentationTemplate,
+  ]);
 
   return (
     <div style={{ position: 'relative', width: '100vw', height: '100vh', overflow: 'hidden' }}>
@@ -63,7 +137,7 @@ export default function App() {
       <CircularIconRail />
 
       {/* Conditional Non-Zen Architectural Overlays */}
-      {!zenHideUi && showcaseMode === 'idle' && (
+      {!zenHideUi && showcaseMode === 'idle' && !presentationActive && (
         <div
           style={{
             position: 'absolute',
@@ -143,6 +217,7 @@ export default function App() {
       )}
 
       <ShowcaseOverlayHud />
+      <PresentationOverlay />
       <ReportModal />
     </div>
   );
