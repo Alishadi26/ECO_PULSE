@@ -1,4 +1,4 @@
-package com.smarthome.model;
+package com.smarthome;
 
 public final class Launcher {
 
@@ -6,6 +6,6 @@ public final class Launcher {
     }
 
     public static void main(String[] args) {
-        MainApp.LaunchApp(args);
+        MainApp.launchApp(args);
     }
 }

@@ -198,6 +198,12 @@ public class SmartHome {
         if (index == -1) {
             throw new IllegalArgumentException("Appliance not found: " + id);
         }
+        if (newName == null || newName.trim().isEmpty()) {
+            throw new IllegalArgumentException("name cannot be null or empty");
+        }
+        if (!Double.isFinite(newPowerKw) || newPowerKw <= 0.0 || newPowerKw > 1000.0) {
+            throw new IllegalArgumentException("ratedPowerKw must be > 0 and <= 1000.0 kW, got " + newPowerKw);
+        }
         Appliance existing = appliances.get(index);
         boolean wasActive = existing.isActive();
         boolean wasAutoDisconnected = existing.isAutoDisconnected();
@@ -294,7 +300,7 @@ public class SmartHome {
             }
 
             if (hasDisconnected
-                    && batteryBank.getCurrentChargeKwh() <= EPSILON
+                    && getTotalLoadKw() <= EPSILON
                     && solarKw <= EPSILON) {
                 this.status = STATUS_TOTAL_SHUTDOWN;
                 logEvent("ERROR", "Total Shutdown", "Grid offline and no solar/battery power available.");
@@ -417,9 +423,14 @@ public class SmartHome {
             }
         }
 
-        boolean totalShutdown = !gridOnline
+        boolean allShedAtNight = !gridOnline
+                && hasDisconnected
+                && homeLoadKw <= EPSILON
+                && solarKw <= EPSILON;
+        boolean totalShutdown = allShedAtNight
+                || (!gridOnline
                 && batteryBank.getCurrentChargeKwh() <= EPSILON
-                && (remainingLoad > EPSILON || (hasDisconnected && solarKw <= EPSILON));
+                && remainingLoad > EPSILON);
 
         if (totalShutdown) {
             flow.status = STATUS_TOTAL_SHUTDOWN;
@@ -686,9 +697,37 @@ public class SmartHome {
 
     public void updateSettings(double solarCap, double solarEff, double batCap, double batReserve,
                                double batMaxOut, double batMaxChg, double gridMaxLoad, double flatPrice, double co2) {
+        if (!Double.isFinite(solarCap) || solarCap <= 0.0 || solarCap > 10000.0) {
+            throw new IllegalArgumentException("solarCap must be > 0 and <= 10000.0: " + solarCap);
+        }
+        if (!Double.isFinite(solarEff) || solarEff <= 0.0 || solarEff > 1.0) {
+            throw new IllegalArgumentException("solarEff must be > 0 and <= 1.0: " + solarEff);
+        }
+        if (!Double.isFinite(batCap) || batCap <= 0.0 || batCap > 10000.0) {
+            throw new IllegalArgumentException("batCap must be > 0 and <= 10000.0: " + batCap);
+        }
+        if (!Double.isFinite(batReserve)
+                || batReserve < BatteryBank.MIN_RESERVE_PERCENT
+                || batReserve > BatteryBank.MAX_RESERVE_PERCENT) {
+            throw new IllegalArgumentException("batReserve must be between "
+                    + BatteryBank.MIN_RESERVE_PERCENT + " and " + BatteryBank.MAX_RESERVE_PERCENT + ": " + batReserve);
+        }
+        if (!Double.isFinite(batMaxOut) || batMaxOut <= 0.0 || batMaxOut > 10000.0) {
+            throw new IllegalArgumentException("batMaxOut must be > 0 and <= 10000.0: " + batMaxOut);
+        }
+        if (!Double.isFinite(batMaxChg) || batMaxChg <= 0.0 || batMaxChg > 10000.0) {
+            throw new IllegalArgumentException("batMaxChg must be > 0 and <= 10000.0: " + batMaxChg);
+        }
+        if (!Double.isFinite(gridMaxLoad) || gridMaxLoad <= 0.0 || gridMaxLoad > MAX_POWER_LIMIT_KW) {
+            throw new IllegalArgumentException("gridMaxLoad must be > 0 and <= " + MAX_POWER_LIMIT_KW + ": " + gridMaxLoad);
+        }
+        if (!Double.isFinite(flatPrice) || flatPrice < 0.0 || flatPrice > MAX_POWER_LIMIT_KW) {
+            throw new IllegalArgumentException("flatPrice must be >= 0 and <= " + MAX_POWER_LIMIT_KW + ": " + flatPrice);
+        }
         if (!Double.isFinite(co2) || co2 < 0.0) {
             throw new IllegalArgumentException("CO2 factor must be >= 0: " + co2);
         }
+
         solarPanel.setMaxCapacityKw(solarCap);
         solarPanel.setEfficiency(solarEff);
         batteryBank.setCapacityKwh(batCap);
@@ -754,6 +793,42 @@ public class SmartHome {
         if (!Double.isFinite(co2FactorKgPerKwh) || co2FactorKgPerKwh < 0.0) {
             throw new IllegalArgumentException("Invalid CO2 factor: " + co2FactorKgPerKwh);
         }
+        if (!Double.isFinite(totalSolarProducedKwh) || totalSolarProducedKwh < 0.0) {
+            throw new IllegalArgumentException("Invalid totalSolarProducedKwh: " + totalSolarProducedKwh);
+        }
+        if (!Double.isFinite(totalSolarToHomeKwh) || totalSolarToHomeKwh < 0.0) {
+            throw new IllegalArgumentException("Invalid totalSolarToHomeKwh: " + totalSolarToHomeKwh);
+        }
+        if (!Double.isFinite(totalSolarToBatteryKwh) || totalSolarToBatteryKwh < 0.0) {
+            throw new IllegalArgumentException("Invalid totalSolarToBatteryKwh: " + totalSolarToBatteryKwh);
+        }
+        if (!Double.isFinite(totalBatteryToHomeKwh) || totalBatteryToHomeKwh < 0.0) {
+            throw new IllegalArgumentException("Invalid totalBatteryToHomeKwh: " + totalBatteryToHomeKwh);
+        }
+        if (!Double.isFinite(totalGridToHomeKwh) || totalGridToHomeKwh < 0.0) {
+            throw new IllegalArgumentException("Invalid totalGridToHomeKwh: " + totalGridToHomeKwh);
+        }
+        if (!Double.isFinite(totalGridToBatteryKwh) || totalGridToBatteryKwh < 0.0) {
+            throw new IllegalArgumentException("Invalid totalGridToBatteryKwh: " + totalGridToBatteryKwh);
+        }
+        if (!Double.isFinite(totalCurtailedSolarKwh) || totalCurtailedSolarKwh < 0.0) {
+            throw new IllegalArgumentException("Invalid totalCurtailedSolarKwh: " + totalCurtailedSolarKwh);
+        }
+
+        ArrayList<Appliance> validatedAppliances = new ArrayList<>();
+        if (loadedAppliances != null) {
+            for (Appliance a : loadedAppliances) {
+                if (a == null) {
+                    throw new IllegalArgumentException("Loaded appliances list cannot contain null.");
+                }
+                for (Appliance existingApp : validatedAppliances) {
+                    if (existingApp.getId().equals(a.getId())) {
+                        throw new IllegalArgumentException("Duplicate appliance ID in loaded state: " + a.getId());
+                    }
+                }
+                validatedAppliances.add(a);
+            }
+        }
 
         this.currentHour = currentHour;
         this.dayNumber = dayNumber;
@@ -764,21 +839,20 @@ public class SmartHome {
         this.status = blackoutMode ? STATUS_BLACKOUT_ACTIVE : STATUS_NORMAL;
         this.co2FactorKgPerKwh = co2FactorKgPerKwh;
 
-        this.totalSolarProducedKwh = Math.max(0.0, totalSolarProducedKwh);
-        this.totalSolarToHomeKwh = Math.max(0.0, totalSolarToHomeKwh);
-        this.totalSolarToBatteryKwh = Math.max(0.0, totalSolarToBatteryKwh);
-        this.totalBatteryToHomeKwh = Math.max(0.0, totalBatteryToHomeKwh);
-        this.totalGridToHomeKwh = Math.max(0.0, totalGridToHomeKwh);
-        this.totalGridToBatteryKwh = Math.max(0.0, totalGridToBatteryKwh);
-        this.totalCurtailedSolarKwh = Math.max(0.0, totalCurtailedSolarKwh);
+        this.totalSolarProducedKwh = totalSolarProducedKwh;
+        this.totalSolarToHomeKwh = totalSolarToHomeKwh;
+        this.totalSolarToBatteryKwh = totalSolarToBatteryKwh;
+        this.totalBatteryToHomeKwh = totalBatteryToHomeKwh;
+        this.totalGridToHomeKwh = totalGridToHomeKwh;
+        this.totalGridToBatteryKwh = totalGridToBatteryKwh;
+        this.totalCurtailedSolarKwh = totalCurtailedSolarKwh;
 
         this.gridConnection.setTotalGridUsedKwh(this.totalGridToHomeKwh + this.totalGridToBatteryKwh);
         this.gridConnection.resetCurrentImport();
+        this.batteryBank.markIdle(blackoutMode);
 
         this.appliances.clear();
-        if (loadedAppliances != null) {
-            this.appliances.addAll(loadedAppliances);
-        }
+        this.appliances.addAll(validatedAppliances);
         this.hourlyHistory.clear();
         this.eventLog.clear();
         logEvent("INFO", "State Restored", "Loaded saved SmartHome state.");
@@ -848,15 +922,15 @@ public class SmartHome {
     }
 
     public ArrayList<Appliance> getAppliances() {
-        return appliances;
+        return new ArrayList<>(appliances);
     }
 
     public ArrayList<HourlySnapshot> getHourlyHistory() {
-        return hourlyHistory;
+        return new ArrayList<>(hourlyHistory);
     }
 
     public ArrayList<LogEntry> getEventLog() {
-        return eventLog;
+        return new ArrayList<>(eventLog);
     }
 
     public int getCurrentHour() {
