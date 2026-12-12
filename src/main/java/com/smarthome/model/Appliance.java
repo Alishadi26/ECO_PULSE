@@ -74,12 +74,6 @@ public abstract class Appliance extends EnergyDevice
 
     @Override
     public String toString() {
-        return getClass().getSimpleName()
-                + "[id=" + getId()
-                + ", name=" + getName()
-                + ", ratedPowerKw=" + ratedPowerKw
-                + ", active=" + isActive()
-                + ", autoDisconnected=" + autoDisconnected
-                + ", critical=" + isCritical() + "]";
+        return getClass().getSimpleName() + "[id=" + getId() + ", name=" + getName() + ", ratedPowerKw=" + ratedPowerKw + ", active=" + isActive() + ", autoDisconnected=" + autoDisconnected + ", critical=" + isCritical() + "]";
     }
 }
