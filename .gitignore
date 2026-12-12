@@ -22,3 +22,15 @@
 # virtual machine crash logs, see http://www.java.com/en/download/help/error_hotspot.xml
 hs_err_pid*
 replay_pid*
+
+# Build & IDE outputs
+target/
+.idea/
+*.iml
+.vscode/
+
+# EcoPulse 3D GUI build/dependencies
+gui-3d/node_modules/
+gui-3d/dist/
+gui-3d/tsconfig.tsbuildinfo
+*.tsbuildinfo
