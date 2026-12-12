@@ -1,14 +1,7 @@
-package com.smarthome;
+package com.smarthome.model;
 
 import com.smarthome.exceptions.BatteryDepletedException;
 import com.smarthome.exceptions.OverloadException;
-import com.smarthome.model.Appliance;
-import com.smarthome.model.BatteryBank;
-import com.smarthome.model.CriticalAppliance;
-import com.smarthome.model.GridConnection;
-import com.smarthome.model.NonCriticalAppliance;
-import com.smarthome.model.SolarPanel;
-import com.smarthome.model.Weather;
 
 import java.util.ArrayList;
 import java.util.Collections;

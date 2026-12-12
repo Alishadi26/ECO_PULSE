@@ -1,4 +1,4 @@
-package com.smarthome;
+package com.smarthome.model;
 
 public final class Launcher {
 

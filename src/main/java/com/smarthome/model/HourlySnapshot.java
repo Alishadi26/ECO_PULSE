@@ -1,4 +1,4 @@
-package com.smarthome;
+package com.smarthome.model;
 import java.util.ArrayList;
 public class HourlySnapshot {
     private int hour;
