@@ -14,7 +14,9 @@ public class GridConnection {
     public GridConnection(){
         this(8.0,2.0);
     }
-    public GridConnection(double maxMeterLoadKw,double pricePerKwh){
+    public GridConnection(double maxMeterLoadKw, double pricePerKwh) {
+        validatePositive(maxMeterLoadKw, "maxMeterLoadKw");
+        validateNonNegative(pricePerKwh, "pricePerKwh");
         this.maxMeterLoadKw = maxMeterLoadKw;
         this.pricePerKwh = pricePerKwh;
         available = true;

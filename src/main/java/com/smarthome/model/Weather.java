@@ -1,6 +1,6 @@
 package com.smarthome.model;
 
-public class Weather {
+public final class Weather {
     public static final String SUNNY = "SUNNY";
     public static final String CLOUDY = "CLOUDY";
     public static final String RAINY = "RAINY";

@@ -3,7 +3,7 @@ package com.smarthome.model;
 public class SolarPanel extends EnergyDevice implements PowerProducer {
     private static final int SUNRISE_HOUR = 6;
     private static final int SUNSET_HOUR = 18;
-    private static final double MAX_CAPACITY_LIMIT = 1000.0;
+    private static final double MAX_CAPACITY_LIMIT_KW = 10000.0;
     private double maxCapacityKw;
     private double efficiency;
     private double currentOutputKw;
@@ -12,8 +12,10 @@ public class SolarPanel extends EnergyDevice implements PowerProducer {
         this("DEV-000","Solar Panel",4.0,0.85);
     }
 
-    public SolarPanel(String id,String name,double maxCapacityKw,double efficiency){
-        super(id,name,true);
+    public SolarPanel(String id, String name, double maxCapacityKw, double efficiency) {
+        super(id, name, true);
+        validateCapacity(maxCapacityKw);
+        validateEfficiency(efficiency);
         this.maxCapacityKw = maxCapacityKw;
         this.efficiency = efficiency;
         currentOutputKw = 0.0;
@@ -62,7 +64,7 @@ public class SolarPanel extends EnergyDevice implements PowerProducer {
         return currentOutputKw;
     }
     private static void validateCapacity(double value){
-        if(!Double.isFinite(value) || value <= 0.0 || value > MAX_CAPACITY_LIMIT){throw new IllegalArgumentException(value + " is Invalid");}
+        if(!Double.isFinite(value) || value <= 0.0 || value > MAX_CAPACITY_LIMIT_KW){throw new IllegalArgumentException(value + " is Invalid");}
     }
     private static void validateEfficiency(double value){
             if(!Double.isFinite(value) || value <= 0.0 || value > 1.0){throw new IllegalArgumentException(value + " is Invalid");}
