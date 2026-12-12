@@ -75,11 +75,7 @@ public abstract class EnergyDevice {
 
     @Override
     public String toString() {
-        return getClass().getSimpleName()
-                + "[id=" + id
-                + ", name=" + name
-                + ", active=" + active
-                + ", dateAdded=" + dateAdded + "]";
+        return getClass().getSimpleName() + "[id=" + id + ", name=" + name + ", active=" + active + ", dateAdded=" + dateAdded + "]";
     }
 
     @Override
