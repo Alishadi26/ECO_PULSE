@@ -22,6 +22,7 @@ export class EcoPulseApiClient {
   private readonly baseUrl: string;
   private readonly fallbackEngine = new StandaloneSimulationEngine();
   private mode: BackendMode = 'standalone';
+  private lastJavaState: EnergyState | null = null;
   private retryTimer: ReturnType<typeof setInterval> | null = null;
   private probing = false;
 
@@ -58,7 +59,9 @@ export class EcoPulseApiClient {
       if (!res.ok) throw new Error(`HTTP ${res.status}`);
       const data = (await res.json()) as EnergyState;
       this.mode = 'java';
-      return { ...data, backendMode: 'java' };
+      const javaState: EnergyState = { ...data, backendMode: 'java' };
+      this.lastJavaState = javaState;
+      return javaState;
     } catch {
       return null;
     }
@@ -93,11 +96,36 @@ export class EcoPulseApiClient {
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify(payload),
           },
-          2500,
+          4000,
         );
-        if (!res.ok) throw new Error(`HTTP ${res.status}`);
-        const data = (await res.json()) as EnergyState;
-        return { ...data, backendMode: 'java' };
+        if (!res.ok) {
+          // Server is reachable and returned a validation/domain error — stay in Java mode and surface the error
+          let errMsg = `Request failed (HTTP ${res.status}).`;
+          try {
+            const errJson = (await res.json()) as { error?: string };
+            if (errJson?.error) errMsg = errJson.error;
+          } catch {
+            // ignore unparseable error body
+          }
+          const latest = (await this.tryConnect()) ?? this.lastJavaState;
+          if (latest) {
+            return {
+              ...latest,
+              backendMode: 'java',
+              alert: {
+                type: 'OVERLOAD',
+                title: 'Action Rejected by Java Backend',
+                message: errMsg,
+                excessLoadKw: 0,
+              },
+            };
+          }
+        } else {
+          const data = (await res.json()) as EnergyState;
+          const javaState: EnergyState = { ...data, backendMode: 'java' };
+          this.lastJavaState = javaState;
+          return javaState;
+        }
       } catch {
         this.mode = 'standalone';
       }

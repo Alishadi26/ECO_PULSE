@@ -144,14 +144,43 @@ function getInitialTheme(): ThemeMode {
 }
 
 export const useEnergyStore = create<EnergyStore>((set, get) => {
-  const applyNextState = (next: EnergyState, syncHour = true) => {
-    set((prev) => ({
-      state: next,
-      continuousHour: syncHour ? next.currentHour : prev.continuousHour,
-      activeAlert: next.alert ?? prev.activeAlert,
-      shedFlashIds: next.shedApplianceIds?.length ? next.shedApplianceIds : prev.shedFlashIds,
-      reportModalText: next.reportText ?? prev.reportModalText,
-    }));
+  const applyNextState = (
+    next: EnergyState,
+    syncHour = true,
+    opts?: { clearStaleAlert?: boolean; clearShedFlash?: boolean },
+  ) => {
+    set((prev) => {
+      const autoShedIds = next.appliances
+        .filter((a) => a.autoDisconnected)
+        .map((a) => a.id);
+
+      let nextShedFlash: string[];
+      if (next.shedApplianceIds?.length) {
+        nextShedFlash = next.shedApplianceIds;
+      } else if (opts?.clearShedFlash) {
+        nextShedFlash = autoShedIds;
+      } else {
+        // Keep only IDs that are still inactive/autoDisconnected so restored appliances stop flashing
+        const activeIds = new Set(next.appliances.filter((a) => a.active).map((a) => a.id));
+        const retained = prev.shedFlashIds.filter((id) => !activeIds.has(id));
+        nextShedFlash = autoShedIds.length > 0 ? Array.from(new Set([...retained, ...autoShedIds])) : retained;
+      }
+
+      const nextAlert =
+        next.alert !== null && next.alert !== undefined
+          ? next.alert
+          : opts?.clearStaleAlert
+            ? null
+            : prev.activeAlert;
+
+      return {
+        state: next,
+        continuousHour: syncHour ? next.currentHour : prev.continuousHour,
+        activeAlert: nextAlert,
+        shedFlashIds: nextShedFlash,
+        reportModalText: next.reportText ?? prev.reportModalText,
+      };
+    });
   };
 
   return {
@@ -268,27 +297,27 @@ export const useEnergyStore = create<EnergyStore>((set, get) => {
 
     toggleAppliance: async (id, active) => {
       const next = await apiClient.toggleAppliance(id, active);
-      applyNextState(next, false);
+      applyNextState(next, false, { clearStaleAlert: true });
     },
 
     addAppliance: async (name, ratedPowerKw, critical) => {
       const next = await apiClient.addAppliance(name, ratedPowerKw, critical);
-      applyNextState(next, false);
+      applyNextState(next, false, { clearStaleAlert: true });
     },
 
     applyEcoMode: async () => {
       const next = await apiClient.applyEcoMode();
-      applyNextState(next, false);
+      applyNextState(next, false, { clearStaleAlert: true });
     },
 
     setBlackout: async (active) => {
       const next = await apiClient.setBlackout(active);
-      applyNextState(next, false);
+      applyNextState(next, false, { clearStaleAlert: true, clearShedFlash: !active });
     },
 
     setReserve: async (reservePercent) => {
       const next = await apiClient.setReserve(reservePercent);
-      applyNextState(next, false);
+      applyNextState(next, false, { clearStaleAlert: true });
     },
 
     triggerOverloadTest: async () => {
@@ -311,7 +340,7 @@ export const useEnergyStore = create<EnergyStore>((set, get) => {
     loadHomeData: async (content) => {
       set({ isPlaying: false });
       const next = await apiClient.loadHomeData(content);
-      applyNextState(next, true);
+      applyNextState(next, true, { clearStaleAlert: true, clearShedFlash: true });
     },
 
     exportSdgReport: async () => {

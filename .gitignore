@@ -34,3 +34,10 @@ gui-3d/node_modules/
 gui-3d/dist/
 gui-3d/tsconfig.tsbuildinfo
 *.tsbuildinfo
+
+# EcoPulse 3D Desktop App build/dependencies
+desktop-app/node_modules/
+desktop-app/dist-app/
+desktop-app/resources/
+desktop-app/web/
+desktop-app/build-classes/

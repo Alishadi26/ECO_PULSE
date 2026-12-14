@@ -26,13 +26,13 @@ const LABEL_ANCHORS: Record<string, AnchorCoords> = {
 
 function matchKind(app: ApplianceState): string {
   const n = app.name.toLowerCase();
-  if (n.includes('refrigerator') || app.id === 'APP-REF' || app.id === 'CRIT-1') return 'refrigerator';
-  if (n.includes('lighting') || app.id === 'APP-LGT' || app.id === 'CRIT-2') return 'lighting';
-  if (n.includes('wi-fi') || n.includes('router') || app.id === 'APP-WIF' || app.id === 'CRIT-3') return 'wi-fi router';
-  if (n.includes('television') || n === 'tv' || app.id === 'APP-TV' || app.id === 'NONCRIT-1') return 'television';
-  if (n.includes('air conditioner') || n.includes('ac') || app.id === 'APP-AC' || app.id === 'NONCRIT-2') return 'air conditioner';
+  if (n.includes('refrigerator') || n.includes('fridge') || app.id === 'APP-REF' || app.id === 'CRIT-1') return 'refrigerator';
+  if (n.includes('wi-fi') || n.includes('wifi') || n.includes('router') || app.id === 'APP-WIF' || app.id === 'CRIT-2') return 'wi-fi router';
+  if (n.includes('lighting') || n.includes('light') || app.id === 'APP-LGT' || app.id === 'CRIT-3') return 'lighting';
+  if (n.includes('washing') || n.includes('washer') || app.id === 'APP-WM' || app.id === 'NONCRIT-2') return 'washing machine';
   if (n.includes('water heater') || app.id === 'APP-WH' || app.id === 'NONCRIT-3') return 'water heater';
-  if (n.includes('washing') || app.id === 'APP-WM' || app.id === 'NONCRIT-4') return 'washing machine';
+  if (n.includes('air conditioner') || /\bac\b/.test(n) || app.id === 'APP-AC' || app.id === 'NONCRIT-1') return 'air conditioner';
+  if (n.includes('television') || /\btv\b/.test(n) || app.id === 'APP-TV') return 'television';
   if (n.includes('microwave') || app.id === 'APP-MW' || app.id === 'NONCRIT-5') return 'microwave';
   return 'custom';
 }
@@ -72,7 +72,7 @@ export function AppliancesGroup() {
       {appliances.map((app) => {
         const kind = matchKind(app);
         const isHovered = hoveredId === app.id;
-        const wasShed = shedFlashIds.includes(app.id) && !app.active;
+        const wasShed = app.autoDisconnected || (shedFlashIds.includes(app.id) && !app.active);
 
         let anchor: AnchorCoords;
         let modelNode: JSX.Element;

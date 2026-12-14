@@ -260,7 +260,7 @@ public class WebBridgeServer {
         if ("/api/eco".equals(path)) {
             Appliance shed = smartHome.applyEcoMode();
             List<String> shedIds = new ArrayList<String>();
-            AlertPayload alert = null;
+            AlertPayload alert;
             if (shed != null) {
                 shedIds.add(shed.getId());
                 alert = new AlertPayload(
@@ -268,6 +268,13 @@ public class WebBridgeServer {
                         "Smart Eco Mode Applied",
                         String.format(Locale.US, "Turned OFF heaviest non-critical appliance: %s (%.2f kW).",
                                 shed.getName(), shed.getRatedPowerKw()),
+                        0.0
+                );
+            } else {
+                alert = new AlertPayload(
+                        "INFO",
+                        "Eco Mode Already Optimal",
+                        "All non-critical appliances are already OFF; critical circuits remain protected.",
                         0.0
                 );
             }
@@ -391,7 +398,6 @@ public class WebBridgeServer {
         ArrayList<String> shedNames = new ArrayList<String>();
         for (int i = nonCriticalActive.size() - 1; i >= 0; i--) {
             Appliance target = nonCriticalActive.get(i);
-            target.turnOff();
             target.setAutoDisconnected(true);
             shedIds.add(target.getId());
             shedNames.add(target.getName());
@@ -598,6 +604,7 @@ public class WebBridgeServer {
         headers.set("Access-Control-Allow-Methods", "GET, POST, OPTIONS");
         headers.set("Access-Control-Allow-Headers", "Content-Type");
         headers.set("Content-Type", "application/json; charset=UTF-8");
+        headers.set("Cache-Control", "no-store");
     }
 
     private static void sendJson(HttpExchange exchange, int status, String json) throws IOException {

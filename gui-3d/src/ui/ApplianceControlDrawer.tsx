@@ -54,7 +54,7 @@ export function ApplianceControlDrawer() {
       </div>
 
       {items.map((app) => {
-        const wasShed = shedFlashIds.includes(app.id) && !app.active;
+        const wasShed = app.autoDisconnected || (shedFlashIds.includes(app.id) && !app.active);
         return (
           <div
             key={app.id}

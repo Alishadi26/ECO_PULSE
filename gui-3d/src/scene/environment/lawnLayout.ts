@@ -253,7 +253,7 @@ export function evaluateLawnPoint(x: number, z: number): LawnPointEvaluation {
 }
 
 export function createLawnFoundationAoTexture(): THREE.CanvasTexture {
-  const size = 1024;
+  const size = 512;
   const canvas = document.createElement('canvas');
   canvas.width = size;
   canvas.height = size;
@@ -261,8 +261,8 @@ export function createLawnFoundationAoTexture(): THREE.CanvasTexture {
   const img = ctx.createImageData(size, size);
   const data = img.data;
 
-  // Evaluate smooth SDF at 512x512 then bilinearly upsample to 1024x1024 for fast startup
-  const grid = 512;
+  // Evaluate smooth SDF at 256x256 then bilinearly upsample to 512x512 (4x faster startup, identical soft AO)
+  const grid = 256;
   const aoGrid = new Float32Array(grid * grid);
   for (let gy = 0; gy < grid; gy++) {
     const wz = LAWN_BOUNDS.slabMinZ + (gy / (grid - 1)) * LAWN_BOUNDS.depth;

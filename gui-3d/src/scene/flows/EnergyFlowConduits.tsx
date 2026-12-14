@@ -1,4 +1,4 @@
-import { useMemo, useRef } from 'react';
+import { useEffect, useMemo, useRef } from 'react';
 import { useFrame } from '@react-three/fiber';
 import * as THREE from 'three';
 import { useEnergyStore } from '../../store/useEnergyStore';
@@ -18,6 +18,12 @@ function FlowLane({ curve, color, kw, reverse = false }: FlowLaneProps) {
   const dummy = useMemo(() => new THREE.Object3D(), []);
   const pos = useMemo(() => new THREE.Vector3(), []);
   const phaseRef = useRef(0);
+
+  useEffect(() => {
+    return () => {
+      tubeGeo.dispose();
+    };
+  }, [tubeGeo]);
 
   useFrame((_, delta) => {
     if (!instancedRef.current) return;

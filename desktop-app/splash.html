@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Starting EcoPulse 3D...</title>
+    <style>
+      * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
+      html,
+      body {
+        width: 100%;
+        height: 100%;
+        overflow: hidden;
+        background: radial-gradient(circle at 25% 20%, #17362b 0%, #0d1a16 55%, #070d0b 100%);
+        color: #f1f7f4;
+        font-family: 'Segoe UI', -apple-system, BlinkMacSystemFont, sans-serif;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        user-select: none;
+      }
+      .card {
+        width: 420px;
+        padding: 36px 32px;
+        border-radius: 20px;
+        background: rgba(17, 32, 27, 0.85);
+        border: 1px solid rgba(61, 220, 132, 0.25);
+        box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55);
+        text-align: center;
+      }
+      .badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        padding: 5px 12px;
+        border-radius: 999px;
+        background: rgba(61, 220, 132, 0.12);
+        border: 1px solid rgba(61, 220, 132, 0.35);
+        color: #5eeaa0;
+        font-size: 11px;
+        font-weight: 600;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        margin-bottom: 18px;
+      }
+      .logo {
+        width: 64px;
+        height: 64px;
+        margin: 0 auto 16px;
+        border-radius: 16px;
+        background: linear-gradient(135deg, #22c55e, #0ea5e9);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        box-shadow: 0 10px 28px rgba(34, 197, 94, 0.35);
+      }
+      .logo svg {
+        width: 34px;
+        height: 34px;
+        fill: #07130e;
+      }
+      h1 {
+        font-size: 24px;
+        font-weight: 700;
+        letter-spacing: -0.02em;
+        margin-bottom: 6px;
+      }
+      p.sub {
+        font-size: 13px;
+        color: #9cb5aa;
+        margin-bottom: 24px;
+      }
+      .spinner-wrap {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 10px;
+        font-size: 13px;
+        color: #cde3d8;
+      }
+      .spinner {
+        width: 16px;
+        height: 16px;
+        border-radius: 50%;
+        border: 2px solid rgba(94, 234, 160, 0.25);
+        border-top-color: #5eeaa0;
+        animation: spin 0.8s linear infinite;
+      }
+      @keyframes spin {
+        to {
+          transform: rotate(360deg);
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="card">
+      <div class="badge">UN SDG 7 · Smart Microgrid</div>
+      <div class="logo" aria-hidden="true">
+        <svg viewBox="0 0 24 24">
+          <path d="M13 2L4 14h6l-1 8 9-12h-6l1-8z" />
+        </svg>
+      </div>
+      <h1>EcoPulse 3D</h1>
+      <p class="sub">Smart Home Energy &amp; Solar Manager</p>
+      <div class="spinner-wrap">
+        <div class="spinner"></div>
+        <span>Starting Java OOP Simulation Engine...</span>
+      </div>
+    </div>
+  </body>
+</html>

@@ -133,8 +133,9 @@ export function TimelineScrubberDock() {
               const val = Number(e.target.value);
               setContinuousHour(val);
             }}
-            onMouseUp={(e) => void commitHour(Number((e.target as HTMLInputElement).value))}
-            onTouchEnd={(e) => void commitHour(Number((e.target as HTMLInputElement).value))}
+            onPointerUp={(e) => void commitHour(Number((e.target as HTMLInputElement).value))}
+            onKeyUp={(e) => void commitHour(Number((e.target as HTMLInputElement).value))}
+            onBlur={(e) => void commitHour(Number((e.target as HTMLInputElement).value))}
             style={{ width: '100%' }}
           />
           <div

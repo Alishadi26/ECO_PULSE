@@ -1,0 +1,16 @@
+{
+  "name": "ecopulse-3d-desktop",
+  "productName": "EcoPulse 3D",
+  "version": "1.0.0",
+  "description": "EcoPulse 3D — Smart Home Energy & Solar Manager (Standalone Windows Desktop App with Bundled Java OOP Engine)",
+  "main": "main.js",
+  "private": true,
+  "scripts": {
+    "start": "electron .",
+    "package:win": "electron-packager . \"EcoPulse 3D\" --platform=win32 --arch=x64 --out=dist-app --overwrite --icon=assets/icon.ico --app-version=1.0.0 --win32metadata.ProductName=\"EcoPulse 3D\" --win32metadata.FileDescription=\"EcoPulse 3D Smart Home Energy & Solar Manager\" --win32metadata.CompanyName=\"Team EcoPulse\" --ignore=\"^/dist-app\" --ignore=\"^/build-classes\""
+  },
+  "devDependencies": {
+    "@electron/packager": "^18.3.6",
+    "electron": "^35.1.5"
+  }
+}
