@@ -380,15 +380,15 @@ function TestingBody() {
 function DemoBody() {
   return (
     <>
-      <a className="demo-btn" href={LIVE_DEMO_URL} target="_blank" rel="noreferrer">
-        <span className="play">▶</span> Open EcoPulse 3D
+      <a className="demo-btn" href={LIVE_DEMO_URL}>
+        <span className="play">▶</span> Open EcoPulse 3D App
       </a>
       <p className="small">
-        Not loading? Try <a href={LIVE_DEMO_FALLBACK_URL} target="_blank" rel="noreferrer">{LIVE_DEMO_FALLBACK_URL}</a>
+        Browser version instead? Open <a href={LIVE_DEMO_FALLBACK_URL} target="_blank" rel="noreferrer">{LIVE_DEMO_FALLBACK_URL}</a>
       </p>
       <p className="lead">
-        Start it first by double-clicking <code>run-3d.bat</code> (Windows). It starts <code>WebBridgeServer</code> on port 8080 and the 3D app on
-        port 5173.
+        Clicking above launches the standalone <b>EcoPulse 3D</b> Windows desktop app with its bundled <code>WebBridgeServer</code> Java OOP
+        engine automatically.
       </p>
       <ul className="bullets small">
         <li>Turn appliances on and off, and change the weather</li>

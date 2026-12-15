@@ -7,8 +7,8 @@ export const PROFESSOR_NAME = 'Dr. Faheema Maghraby';
 export const UNIVERSITY = 'Arab Academy for Science, Technology & Maritime Transport (AASTMT)';
 export const SEMESTER = 'Fall 2026';
 
-/** The EcoPulse 3D app started by run-3d.bat (Vite dev server). */
-export const LIVE_DEMO_URL = 'http://127.0.0.1:5173';
+/** Launches the standalone EcoPulse 3D Windows Desktop App via the ecopulse:// protocol. */
+export const LIVE_DEMO_URL = 'ecopulse://launch';
 export const LIVE_DEMO_FALLBACK_URL = 'http://localhost:5173';
 
 /** Put the logo file at presentation/public/aast-logo.png */
