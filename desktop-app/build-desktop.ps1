@@ -99,4 +99,27 @@ try {
     Pop-Location
 }
 
+Write-Host 'Registering Windows ecopulse:// URL protocol handler...' -ForegroundColor Cyan
+$protoRoot = 'HKCU:\Software\Classes\ecopulse'
+New-Item -Path "$protoRoot\DefaultIcon" -Force | Out-Null
+New-Item -Path "$protoRoot\shell\open\command" -Force | Out-Null
+Set-ItemProperty -Path $protoRoot -Name '(Default)' -Value 'URL:EcoPulse 3D Protocol'
+New-ItemProperty -Path $protoRoot -Name 'URL Protocol' -Value '' -PropertyType String -Force | Out-Null
+Set-ItemProperty -Path "$protoRoot\DefaultIcon" -Name '(Default)' -Value "`"$exe`",0"
+Set-ItemProperty -Path "$protoRoot\shell\open\command" -Name '(Default)' -Value "`"$exe`" `"%1`""
+
+Write-Host 'Creating Desktop shortcut...' -ForegroundColor Cyan
+try {
+    $desktopPath = [Environment]::GetFolderPath('Desktop')
+    $wsh = New-Object -ComObject WScript.Shell
+    $lnk = $wsh.CreateShortcut((Join-Path $desktopPath 'EcoPulse 3D.lnk'))
+    $lnk.TargetPath = $exe
+    $lnk.WorkingDirectory = $outDir
+    $lnk.IconLocation = "$exe,0"
+    $lnk.Description = 'EcoPulse 3D - Smart Home Energy & Solar Manager'
+    $lnk.Save()
+} catch {
+    Write-Warning "Could not create Desktop shortcut: $($_.Exception.Message)"
+}
+
 Write-Host 'Done! Packaged app:' $exe -ForegroundColor Green
