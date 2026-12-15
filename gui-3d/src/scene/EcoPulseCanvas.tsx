@@ -45,7 +45,7 @@ export function EcoPulseCanvas() {
   return (
     <Canvas
       shadows="soft"
-      dpr={[1, 2]}
+      dpr={[1, 1.5]}
       gl={{
         antialias: true,
         powerPreference: 'high-performance',

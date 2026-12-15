@@ -123,7 +123,9 @@ interface GrassPlacement {
   sx: number;
   sy: number;
   sz: number;
-  color: THREE.Color;
+  cr: number;
+  cg: number;
+  cb: number;
   phase: number;
   stiffness: number;
 }
@@ -155,7 +157,8 @@ export function RealisticLawnGrass() {
     const dryStraw = new THREE.Color('#958E5B');
     const colTmp = new THREE.Color();
 
-    const step = 0.099;
+    // Tuned density (~50% fewer GPU triangles & faster startup) with fuller blade width for lush coverage
+    const step = 0.138;
     const cols = Math.floor((LAWN_BOUNDS.maxX - LAWN_BOUNDS.minX) / step);
     const rows = Math.floor((LAWN_BOUNDS.maxZ - LAWN_BOUNDS.minZ) / step);
 
@@ -179,8 +182,8 @@ export function RealisticLawnGrass() {
 
         // Architectural Mediterranean ryegrass cut height (~6-11 cm) with organic clumping
         const clumpFactor = 0.78 + nClump * 0.44;
-        const hScale = (0.68 + rHeight * 0.64) * clumpFactor * evalPt.edgeSoftnessScale;
-        const wScale = 0.84 + rWidth * 0.42;
+        const hScale = (0.7 + rHeight * 0.64) * clumpFactor * evalPt.edgeSoftnessScale;
+        const wScale = (0.98 + rWidth * 0.48);
 
         // Subtle natural lean + outward lean near stepping stones/pavers to prevent edge clipping
         const leanX = (rLean - 0.5) * 0.26 + evalPt.outwardZ * 0.85;
@@ -209,7 +212,9 @@ export function RealisticLawnGrass() {
           sx: wScale,
           sy: hScale,
           sz: wScale,
-          color: colTmp.clone(),
+          cr: colTmp.r,
+          cg: colTmp.g,
+          cb: colTmp.b,
           phase: hash2(gx * 71.1, gz * 73.9) * Math.PI * 2,
           stiffness: 0.78 + hash2(gx * 79.3, gz * 83.1) * 0.44,
         });
@@ -333,6 +338,7 @@ diffuseColor.rgb *= bladeGrad;
   useLayoutEffect(() => {
     const mesh = meshRef.current;
     if (!mesh) return;
+    const colorTmp = new THREE.Color();
     for (let i = 0; i < instances.length; i++) {
       const it = instances[i];
       dummy.position.set(it.x, LAWN_BOUNDS.surfaceY - 0.003, it.z);
@@ -340,14 +346,16 @@ diffuseColor.rgb *= bladeGrad;
       dummy.scale.set(it.sx, it.sy, it.sz);
       dummy.updateMatrix();
       mesh.setMatrixAt(i, dummy.matrix);
-      mesh.setColorAt(i, it.color);
+      colorTmp.setRGB(it.cr, it.cg, it.cb);
+      mesh.setColorAt(i, colorTmp);
     }
     mesh.instanceMatrix.needsUpdate = true;
     if (mesh.instanceColor) mesh.instanceColor.needsUpdate = true;
   }, [instances, dummy]);
 
   useFrame((state, delta) => {
-    const w: WeatherType = useEnergyStore.getState().state?.weather ?? 'SUNNY';
+    const store = useEnergyStore.getState();
+    const w: WeatherType = store.presentationVisualOverride?.weather ?? store.state?.weather ?? 'SUNNY';
     const targetWind = w === 'RAINY' ? 2.65 : w === 'CLOUDY' ? 1.6 : 1.0;
     const targetLean = w === 'RAINY' ? -0.014 : w === 'CLOUDY' ? -0.005 : 0.0;
 

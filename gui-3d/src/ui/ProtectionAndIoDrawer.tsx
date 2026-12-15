@@ -1,4 +1,4 @@
-import { useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import {
   AlertTriangle,
   Download,
@@ -21,12 +21,27 @@ export function ProtectionAndIoDrawer() {
   const closeDrawer = useEnergyStore((s) => s.closeDrawer);
 
   const fileInputRef = useRef<HTMLInputElement>(null);
+  const [draftReserve, setDraftReserve] = useState<number | null>(null);
+
+  useEffect(() => {
+    setDraftReserve(null);
+  }, [state?.battery.reservePercent]);
 
   if (!state) return null;
 
+  const displayedReserve = draftReserve ?? state.battery.reservePercent;
+
+  const commitReserve = (val: number) => {
+    setDraftReserve(null);
+    if (Math.abs(val - state.battery.reservePercent) >= 0.5) {
+      void setReserve(val);
+    }
+  };
+
   const handleSave = async () => {
     const content = await saveHomeData();
-    if (content) {
+    // In Java mode, HomeFileManager already wrote home_data.txt to disk; only trigger browser download in Standalone mode
+    if (content && state.backendMode !== 'java') {
       const blob = new Blob([content], { type: 'text/plain;charset=utf-8' });
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
@@ -162,7 +177,7 @@ export function ProtectionAndIoDrawer() {
             <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 11, fontWeight: 600 }}>
               <span style={{ color: 'var(--text-secondary)' }}>Battery Reserve Floor</span>
               <span className="mono" style={{ color: 'var(--color-battery)' }}>
-                {state.battery.reservePercent.toFixed(0)}%
+                {displayedReserve.toFixed(0)}%
               </span>
             </div>
             <input
@@ -170,9 +185,12 @@ export function ProtectionAndIoDrawer() {
               min={10}
               max={80}
               step={5}
-              value={state.battery.reservePercent}
+              value={displayedReserve}
               className="hw-slider"
-              onChange={(e) => void setReserve(Number(e.target.value))}
+              onChange={(e) => setDraftReserve(Number(e.target.value))}
+              onPointerUp={(e) => commitReserve(Number((e.target as HTMLInputElement).value))}
+              onKeyUp={(e) => commitReserve(Number((e.target as HTMLInputElement).value))}
+              onBlur={(e) => commitReserve(Number((e.target as HTMLInputElement).value))}
             />
           </div>
 

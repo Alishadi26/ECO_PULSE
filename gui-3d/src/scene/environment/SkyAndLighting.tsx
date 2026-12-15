@@ -375,7 +375,6 @@ export function SkyAndLighting() {
       if (sunCoreMatRef.current) {
         sunCoreMatRef.current.color.copy(scratch.sunDiscWarm).lerp(scratch.sunDiscNoon, THREE.MathUtils.clamp(elevation * 2.2, 0, 1));
         sunCoreMatRef.current.opacity = sunAlpha;
-        sunCoreMatRef.current.transparent = sunAlpha < 0.99;
       }
       if (sunHaloMatRef.current && sunHaloRef.current) {
         sunHaloMatRef.current.color.copy(scratch.sunWarm).lerp(scratch.sunNoon, THREE.MathUtils.clamp(elevation * 2.0, 0, 1));
@@ -524,7 +523,7 @@ export function SkyAndLighting() {
       <group ref={sunGroupRef} position={[26, 48, 12]}>
         <mesh>
           <sphereGeometry args={[2.1, 24, 24]} />
-          <meshBasicMaterial ref={sunCoreMatRef} color="#FFF6DB" toneMapped={false} fog={false} />
+          <meshBasicMaterial ref={sunCoreMatRef} color="#FFF6DB" transparent toneMapped={false} fog={false} />
         </mesh>
         <sprite ref={sunHaloRef} scale={[22, 22, 1]}>
           <spriteMaterial
