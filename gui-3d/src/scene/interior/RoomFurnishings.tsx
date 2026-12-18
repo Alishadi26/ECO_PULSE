@@ -112,9 +112,9 @@ export function RoomFurnishings() {
   const lightingActive = useEnergyStore((s) => {
     const apps = s.state?.appliances;
     if (!apps) return true;
-    const found = apps.find(
-      (a) => a.name.toLowerCase().includes('lighting') || a.id === 'APP-LGT' || a.id === 'CRIT-2',
-    );
+    const found =
+      apps.find((a) => a.name.toLowerCase().includes('lighting') || a.name.toLowerCase().includes('light')) ??
+      apps.find((a) => a.id === 'APP-LGT');
     return found ? found.active : true;
   });
 

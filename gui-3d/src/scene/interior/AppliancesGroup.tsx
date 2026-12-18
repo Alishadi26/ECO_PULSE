@@ -26,14 +26,26 @@ const LABEL_ANCHORS: Record<string, AnchorCoords> = {
 
 function matchKind(app: ApplianceState): string {
   const n = app.name.toLowerCase();
-  if (n.includes('refrigerator') || n.includes('fridge') || app.id === 'APP-REF' || app.id === 'CRIT-1') return 'refrigerator';
-  if (n.includes('wi-fi') || n.includes('wifi') || n.includes('router') || app.id === 'APP-WIF' || app.id === 'CRIT-2') return 'wi-fi router';
-  if (n.includes('lighting') || n.includes('light') || app.id === 'APP-LGT' || app.id === 'CRIT-3') return 'lighting';
-  if (n.includes('washing') || n.includes('washer') || app.id === 'APP-WM' || app.id === 'NONCRIT-2') return 'washing machine';
-  if (n.includes('water heater') || app.id === 'APP-WH' || app.id === 'NONCRIT-3') return 'water heater';
-  if (n.includes('air conditioner') || /\bac\b/.test(n) || app.id === 'APP-AC' || app.id === 'NONCRIT-1') return 'air conditioner';
-  if (n.includes('television') || /\btv\b/.test(n) || app.id === 'APP-TV') return 'television';
-  if (n.includes('microwave') || app.id === 'APP-MW' || app.id === 'NONCRIT-5') return 'microwave';
+  // Pass 1: Match strictly by appliance name so conflicting ID schemes
+  // (home_data.txt vs SmartHome.createDefaultHome()) never swap 3D models.
+  if (n.includes('refrigerator') || n.includes('fridge')) return 'refrigerator';
+  if (n.includes('wi-fi') || n.includes('wifi') || n.includes('router')) return 'wi-fi router';
+  if (n.includes('lighting') || n.includes('light')) return 'lighting';
+  if (n.includes('television') || /\btv\b/.test(n)) return 'television';
+  if (n.includes('washing') || n.includes('washer')) return 'washing machine';
+  if (n.includes('water heater')) return 'water heater';
+  if (n.includes('air conditioner') || /\bac\b/.test(n)) return 'air conditioner';
+  if (n.includes('microwave')) return 'microwave';
+
+  // Pass 2: Fallback only for unambiguous semantic APP-* IDs
+  if (app.id === 'APP-REF') return 'refrigerator';
+  if (app.id === 'APP-WIF') return 'wi-fi router';
+  if (app.id === 'APP-LGT') return 'lighting';
+  if (app.id === 'APP-TV') return 'television';
+  if (app.id === 'APP-WM') return 'washing machine';
+  if (app.id === 'APP-WH') return 'water heater';
+  if (app.id === 'APP-AC') return 'air conditioner';
+  if (app.id === 'APP-MW') return 'microwave';
   return 'custom';
 }
 

@@ -71,6 +71,12 @@ export function Television3D({ active }: Props) {
   }, []);
 
   useEffect(() => {
+    if (screenMatRef.current) {
+      screenMatRef.current.needsUpdate = true;
+    }
+  }, [active]);
+
+  useEffect(() => {
     return () => {
       screenTex.dispose();
     };

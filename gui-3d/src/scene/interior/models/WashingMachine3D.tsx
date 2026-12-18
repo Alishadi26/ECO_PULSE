@@ -155,10 +155,11 @@ export function WashingMachine3D({ active }: Props) {
         <cylinderGeometry args={[0.198, 0.198, 0.008, 24]} />
         <meshPhysicalMaterial
           color="#B8D4E6"
-          transmission={0.68}
-          opacity={0.42}
+          opacity={0.32}
           transparent
           roughness={0.08}
+          metalness={0.12}
+          depthWrite={false}
         />
       </mesh>
     </group>
