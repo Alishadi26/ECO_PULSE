@@ -5,6 +5,7 @@ import { useEnergyStore } from '../../store/useEnergyStore';
 import { mergeStaticGeometries, transformGeometry } from '../environment/mergeGeometries';
 import { getPbrTextures } from '../textures/pbrTextures';
 import { SolarRoofArray } from './SolarRoofArray';
+import { glassTransmission } from '../deviceProfile';
 
 function createSconceGrazingTexture(): THREE.CanvasTexture {
   const w = 128;
@@ -424,7 +425,7 @@ export function ModernVilla() {
         <boxGeometry args={[0.04, 1.48, 2.75]} />
         <meshPhysicalMaterial
           color="#CFE2EE"
-          transmission={0.72}
+          transmission={glassTransmission(0.72)}
           opacity={0.38}
           transparent
           roughness={0.06}
@@ -538,7 +539,7 @@ export function ModernVilla() {
           <boxGeometry args={[5.75, 2.95, 0.04]} />
           <meshPhysicalMaterial
             color="#D7E7F2"
-            transmission={0.75}
+            transmission={glassTransmission(0.75)}
             opacity={0.34}
             transparent
             roughness={0.05}
@@ -552,7 +553,7 @@ export function ModernVilla() {
           <boxGeometry args={[4.25, 2.95, 0.04]} />
           <meshPhysicalMaterial
             color="#D7E7F2"
-            transmission={0.75}
+            transmission={glassTransmission(0.75)}
             opacity={0.34}
             transparent
             roughness={0.05}
@@ -668,7 +669,7 @@ export function ModernVilla() {
             <boxGeometry args={[2.76, 0.024, 1.3]} />
             <meshPhysicalMaterial
               color="#CFE2EE"
-              transmission={0.78}
+              transmission={glassTransmission(0.78)}
               opacity={0.42}
               transparent
               roughness={isRainy ? 0.02 : 0.06}

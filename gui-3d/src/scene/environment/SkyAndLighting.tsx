@@ -4,6 +4,7 @@ import { Environment, Lightformer } from '@react-three/drei';
 import * as THREE from 'three';
 import { useEnergyStore } from '../../store/useEnergyStore';
 import { WeatherType } from '../../types/energy';
+import { IS_LOW_POWER } from '../deviceProfile';
 
 const SKY_VERT = `
 varying vec3 vWorldDir;
@@ -475,8 +476,8 @@ export function SkyAndLighting() {
         castShadow
         position={[14, 22, 8]}
         intensity={2.4}
-        shadow-mapSize-width={2048}
-        shadow-mapSize-height={2048}
+        shadow-mapSize-width={IS_LOW_POWER ? 1024 : 2048}
+        shadow-mapSize-height={IS_LOW_POWER ? 1024 : 2048}
         shadow-camera-near={2}
         shadow-camera-far={82}
         shadow-camera-left={-18}

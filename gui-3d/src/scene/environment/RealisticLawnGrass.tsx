@@ -4,6 +4,7 @@ import * as THREE from 'three';
 import { useEnergyStore } from '../../store/useEnergyStore';
 import { WeatherType } from '../../types/energy';
 import { evaluateLawnPoint, LAWN_BOUNDS } from './lawnLayout';
+import { IS_LOW_POWER } from '../deviceProfile';
 
 function hash2(x: number, y: number): number {
   const s = Math.sin(x * 127.1 + y * 311.7) * 43758.5453123;
@@ -158,7 +159,7 @@ export function RealisticLawnGrass() {
     const colTmp = new THREE.Color();
 
     // Tuned density (~50% fewer GPU triangles & faster startup) with fuller blade width for lush coverage
-    const step = 0.138;
+    const step = IS_LOW_POWER ? 0.26 : 0.138;
     const cols = Math.floor((LAWN_BOUNDS.maxX - LAWN_BOUNDS.minX) / step);
     const rows = Math.floor((LAWN_BOUNDS.maxZ - LAWN_BOUNDS.minZ) / step);
 

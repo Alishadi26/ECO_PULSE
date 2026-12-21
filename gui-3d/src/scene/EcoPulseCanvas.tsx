@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Canvas } from '@react-three/fiber';
 import { ContactShadows } from '@react-three/drei';
 import * as THREE from 'three';
@@ -15,12 +15,14 @@ import { WeatherEffects } from './environment/WeatherEffects';
 import { EnergyFlowConduits } from './flows/EnergyFlowConduits';
 import { disposePbrTextures } from './textures/pbrTextures';
 import { AppliancesGroup } from './interior/AppliancesGroup';
+import { IS_LOW_POWER } from './deviceProfile';
 import { RoomFurnishings } from './interior/RoomFurnishings';
 
 export function EcoPulseCanvas() {
   const theme = useEnergyStore((s) => s.theme);
   const initialBg = theme === 'dark' ? '#132033' : '#D7E5F0';
   const contactShadowsRef = useRef<THREE.Group>(null);
+  const [contextLost, setContextLost] = useState(false);
 
   useEffect(() => {
     const group = contactShadowsRef.current;
@@ -43,17 +45,22 @@ export function EcoPulseCanvas() {
   }, []);
 
   return (
+    <>
     <Canvas
       shadows="soft"
-      dpr={[1, 1.5]}
+      dpr={IS_LOW_POWER ? 1 : [1, 1.5]}
       gl={{
-        antialias: true,
-        powerPreference: 'high-performance',
+        antialias: !IS_LOW_POWER,
+        powerPreference: IS_LOW_POWER ? 'default' : 'high-performance',
         toneMapping: THREE.ACESFilmicToneMapping,
         toneMappingExposure: 1.04,
       }}
       camera={{ position: [14.5, 9.2, 15.0], fov: 38, near: 0.25, far: 220 }}
       style={{ width: '100%', height: '100%', display: 'block' }}
+      onCreated={({ gl }) => {
+        gl.domElement.addEventListener('webglcontextlost', () => setContextLost(true));
+        gl.domElement.addEventListener('webglcontextrestored', () => setContextLost(false));
+      }}
     >
       <color attach="background" args={[initialBg]} />
       <fog attach="fog" args={[initialBg, 44, 118]} />
@@ -68,7 +75,7 @@ export function EcoPulseCanvas() {
         scale={28}
         blur={2.4}
         far={5.5}
-        resolution={512}
+        resolution={IS_LOW_POWER ? 256 : 512}
         frames={1}
         depthWrite={false}
         color="#1A222C"
@@ -86,5 +93,24 @@ export function EcoPulseCanvas() {
       <ShowcaseDirector />
       <PresentationDirector />
     </Canvas>
+    {contextLost && (
+      <div
+        style={{
+          position: 'absolute',
+          inset: 0,
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: 'center',
+          padding: 24,
+          textAlign: 'center',
+          pointerEvents: 'none',
+          font: '500 15px Inter, system-ui, sans-serif',
+          color: '#3A4656',
+        }}
+      >
+        This device ran out of graphics memory for the 3D view. Close other tabs and reload the page.
+      </div>
+    )}
+    </>
   );
 }
