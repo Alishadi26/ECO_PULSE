@@ -68,13 +68,7 @@ export function KpiStrip() {
   ];
 
   return (
-    <div
-      style={{
-        display: 'grid',
-        gridTemplateColumns: 'repeat(auto-fit, minmax(150px, 1fr))',
-        gap: 8,
-      }}
-    >
+    <div className="eco-kpi-strip">
       {cards.map((c) => (
         <div
           key={c.label}

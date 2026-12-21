@@ -194,7 +194,7 @@ export function CircularIconRail() {
 
         {!zenHideUi && (
           <div
-            className="hud-panel"
+            className="hud-panel eco-status-pill"
             style={{
               height: 36,
               padding: '0 12px',

@@ -127,7 +127,7 @@ export default function App() {
   ]);
 
   return (
-    <div style={{ position: 'relative', width: '100vw', height: '100vh', overflow: 'hidden' }}>
+    <div className="eco-root">
       {/* Hero 3D Architectural Scene */}
       <div style={{ position: 'absolute', inset: 0 }}>
         <EcoPulseCanvas />
@@ -139,6 +139,7 @@ export default function App() {
       {/* Conditional Non-Zen Architectural Overlays */}
       {!zenHideUi && showcaseMode === 'idle' && !presentationActive && (
         <div
+          className="eco-hud-shell"
           style={{
             position: 'absolute',
             inset: 0,
@@ -153,6 +154,7 @@ export default function App() {
         >
           {/* Top Region: KPI Strip (offset below top-left status pill) & Alert Banner */}
           <div
+            className="eco-top-region"
             style={{
               display: 'flex',
               flexDirection: 'column',
@@ -173,6 +175,7 @@ export default function App() {
 
           {/* Middle Region: Single Mutually-Exclusive Drawer beside Left Circular Rail */}
           <div
+            className="eco-mid-region"
             style={{
               flex: 1,
               minHeight: 0,
@@ -208,7 +211,7 @@ export default function App() {
               </div>
             )}
             {state && showTimeline && (
-              <div style={{ pointerEvents: 'auto', width: 'min(940px, calc(100% - 70px))' }}>
+              <div className="eco-timeline-wrap" style={{ pointerEvents: 'auto', width: 'min(940px, calc(100% - 70px))' }}>
                 <TimelineScrubberDock />
               </div>
             )}

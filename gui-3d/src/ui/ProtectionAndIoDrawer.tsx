@@ -67,7 +67,7 @@ export function ProtectionAndIoDrawer() {
 
   return (
     <aside
-      className="hud-panel"
+      className="hud-panel eco-drawer"
       style={{
         width: 276,
         borderRadius: 12,

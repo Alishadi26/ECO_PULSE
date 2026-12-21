@@ -27,7 +27,7 @@ export function TimelineScrubberDock() {
 
   return (
     <div
-      className="hud-panel"
+      className="hud-panel eco-timeline-dock"
       style={{
         borderRadius: 12,
         padding: '10px 14px',
