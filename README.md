@@ -1,5 +1,7 @@
 # ECO_PULSE
 
+🏆 Best Project Award, Object-Oriented Programming course, AASTMT (December 2026)
+
 Smart Home Energy & Solar Manager aligned with **UN SDG 7 (Affordable and Clean Energy)**, featuring a Java OOP simulation core, text persistence (`home_data.txt`), UN SDG 7 reporting (`sdg7-energy-report.txt`), JUnit 5 unit tests, a console CLI, and the **EcoPulse 3D GUI** (`gui-3d/`).
 
 ## Prerequisites
